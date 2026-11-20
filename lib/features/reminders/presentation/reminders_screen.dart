@@ -91,6 +91,24 @@ class _ReminderTile extends ConsumerWidget {
       },
       child: Row(
         children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: reminder.isEnabled
+                  ? AppColors.mint.withValues(alpha: 0.18)
+                  : AppColors.lavender.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              Icons.alarm_rounded,
+              color: reminder.isEnabled
+                  ? const Color(0xFF0D9488)
+                  : AppColors.textSecondary,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,8 +125,10 @@ class _ReminderTile extends ConsumerWidget {
                 if (next != null)
                   Text(
                     'Next: ${DateFormat('MMM d, h:mm a').format(next)}',
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: AppColors.primary),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
               ],
             ),

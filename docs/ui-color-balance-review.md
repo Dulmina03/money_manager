@@ -24,5 +24,25 @@ Per the approved design references (`design-references/01-approved-purple-mint-d
    - Toggle switches and time pickers default to purple tints.
    - Recommended: Use mint to indicate active reminder state and lavender for recurring schedule chips.
 
-## 4. Planned Roadmap Action
-Per Milestone 13 instructions, this analysis documents the baseline without applying sweeping visual changes during reliability hardening. A dedicated UI refinement pass will be scheduled for a subsequent milestone.
+## 4. Implemented Color Balance Refinements
+The UI Color Balance & Visual Refinement milestone applied the following enhancements across the application:
+1. **Global Theme (`AppTheme`)**:
+   - `SwitchTheme`: Active toggles now use `AppColors.mint` for `trackColor` and white `thumbColor`, matching the approved reminder UI design reference.
+   - `SegmentedButtonTheme`: Standardized across all views (Add Transaction, List/Calendar, Reports, Categories) with crisp white cards, neutral borders (`#E6E5F0`), and clean primary purple for selected segments.
+   - `ChipTheme`: Standardized with white card background, subtle neutral border, and soft lavender/mint active states.
+2. **Dashboard (`DashboardScreen`)**:
+   - Income and Expense summary tiles feature soft circular icon badges (`#40DFB4` and `#E879A0`).
+   - Quick action buttons styled with soft pastel container fills (`#DDD0F7`, `#40DFB4`, and subtle lavender) with high-contrast icons.
+   - Forecast card elevated with soft lavender container (`AppColors.lavender.withValues(alpha: 0.35)`).
+3. **Transactions Screen (`TransactionsScreen`)**:
+   - Monthly Net summary stat dynamically reflects financial health: positive or zero net displays in Mint (`#40DFB4` / `#0D9488`), and negative net in Expense Rose (`#E879A0`).
+   - Filter chips styled with distinct soft pastels: 'All' in soft lavender, 'Expense' in soft rose tint, 'Income' in soft mint tint.
+4. **Calendar View (`CalendarView`)**:
+   - Selected dates highlighted with soft lavender fill, crisp primary border, and bold primary text.
+   - Today's date highlighted with a subtle Mint indicator ring.
+   - Dual-event days (both expense and income) display side-by-side Rose and Mint indicator dots rather than single amber warning dots.
+5. **Reminders Screen (`RemindersScreen`)**:
+   - Reminder cards feature custom circular icon badges indicating active state (Mint tint when enabled, soft lavender when disabled).
+   - Active reminder toggle switches display in Mint.
+6. **Reports Screen (`ReportsScreen`)**:
+   - Net monthly balance displays in Mint for positive amounts and Rose for negative amounts.

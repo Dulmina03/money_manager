@@ -129,7 +129,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       child: _CompareStat(
                         label: 'Net',
                         value: summary.net.format(),
-                        color: AppColors.primary,
+                        color: (summary.net.minorUnits >= 0)
+                            ? const Color(0xFF0D9488)
+                            : AppColors.expense,
                       ),
                     ),
                   ],

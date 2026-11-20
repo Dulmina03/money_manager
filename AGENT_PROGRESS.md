@@ -4,18 +4,15 @@ Last updated: 2026-11-20
 
 ## Current milestone
 
-**Milestone 13 — Reliability (COMPLETE — Automated Tests & Implementation Verified)**
-- Added broadcast listeners in `AndroidManifest.xml` and `BootCompletedReceiver.kt` for `ACTION_TIMEZONE_CHANGED` and `ACTION_TIME_CHANGED` (`TIME_SET`).
-- Updated `ReminderScheduler.kt` to advance overdue recurring alarms to their next upcoming valid slot instead of dropping them.
-- Expired one-time alarms in the past are cleanly dropped without phantom alerts.
-- Added comprehensive automated test suites covering:
-  - Overdue daily, weekly, and monthly recurrence recovery.
-  - Multi-reminder concurrency and collision-free cancellation isolation.
-  - Batch rescheduling via `rescheduleAll`.
-- Documented permanent project requirements:
-  - `docs/ui-color-balance-review.md`: Documented purple dominance and roadmap for Mint/Lavender balance.
-  - `docs/performance-baseline.md`: Documented startup asynchronous reconciliation and database aggregation bottlenecks.
-  - `docs/decisions.md`: Added ADR-017 detailing multi-broadcast intent recovery and overdue alarm re-arming.
+**UI Colour Balance & Visual Refinement (COMPLETE — All Tests & Builds Verified)**
+- Balanced application palette per approved design references (`01-approved-purple-mint-design.png` through `03-reminder-ui-reference.png`).
+- Replaced purple-heavy switch toggles with active Mint (`#40DFB4`) across reminders and forms.
+- Replaced default M3 SegmentedButton purple containers with clean white cards and neutral borders (`#E6E5F0`).
+- Styled transaction filter chips with pastel accents (Lavender for All, Rose for Expense, Mint for Income).
+- Enhanced Calendar view with side-by-side Rose/Mint event dots, Mint today ring, and Lavender selected day tile.
+- Added Mint financial health indicators for positive Net balances in Dashboard, Transactions, and Reports.
+- Added soft pastel circular icon badges to Dashboard summary tiles and Reminder cards.
+- Preserved all financial calculation accuracy (minor units Money) and performance optimizations.
 
 ## Completed milestones
 
@@ -35,19 +32,20 @@ Last updated: 2026-11-20
 | 11 Reminders | DONE | Recurrence engine, CRUD UI, Android AlarmManager, reboot receiver |
 | 12 Notification Direct Entry | DONE | Kotlin RemoteInput, background persistence, idempotency, Flutter sync. Verified on Samsung Galaxy A04s (Android 14). |
 | 13 Reliability | DONE | Timezone changes, system clock changes, overdue alarm advancement, multi-reminder concurrency, UI & performance audits. (Physical Doze/reboot tests recorded as pending USB reconnection). |
+| Perf Performance Optimization | DONE | Asynchronous cold start microtask, native SQLite SUM queries. Merged to `dev`. |
+| UI Colour Balance Refinement | DONE | Mint active switches & positive indicators, Lavender supporting surfaces, white cards, dual-event calendar dots. Merged to `dev`. |
 | 14 Settings & Export | PENDING | Currency preferences, CSV/JSON export |
 | 15 Android Release Preparation | PENDING | Icons, release signing, production build |
 | 16 iOS Preparation | PENDING | Swift UserNotifications, Apple hardware verification |
 
-## Performance Optimization (Intermediate Milestone)
-- **Status**: COMPLETE on `perf/performance-optimization` (merged to `dev`).
+## Performance & Reliability Tracking
 - **Cold start optimization**: Bootstrap renders UI immediately; background reconciliation and alarm resync run concurrently in non-blocking microtask.
 - **Database aggregation**: `sumForMonth` optimized to native SQLite SUM queries (`selectOnly()..addColumns([amountMinor.sum()])`), eliminating O(N) model allocation in Dart heap.
 - **Physical Reliability Follow-up**: Samsung Galaxy A04s physical reliability tests (Doze, reboot broadcast) remain noted as pending reconnection.
 
 ## Git state
 
-- Current branch: `perf/performance-optimization`
+- Current branch: `feat/ui-color-balance-refinement`
 - Merging to `dev`
 - Next milestone: `feat/14-settings-export`
 
@@ -57,8 +55,8 @@ Last updated: 2026-11-20
 |---|---|---|
 | `dart format` | PASS | Clean, 0 changes |
 | `flutter analyze` | PASS | 0 issues |
-| `flutter test` | PASS | 85 tests passed (8 new M13 tests) |
-| `flutter build apk --debug` | PASS | APK generated |
+| `flutter test` | PASS | 85 tests passed |
+| `flutter build apk --debug` | PASS | APK generated (16.2s) |
 
 ## External blockers
 
@@ -66,4 +64,4 @@ None. Physical device disconnected during test run; physical ADB Doze verificati
 
 ## Next autonomous action
 
-Commit Milestone 13 changes on `test/13-reliability`, merge into `dev`, and push to origin.
+Merge `feat/ui-color-balance-refinement` into `dev`, push both branches to origin, and proceed to Milestone 14 (Settings & Data Export).

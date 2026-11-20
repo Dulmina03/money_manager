@@ -141,16 +141,43 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   ChoiceChip(
                     label: const Text('All'),
                     selected: _filterIndex == 0,
+                    selectedColor: AppColors.lavender,
+                    labelStyle: TextStyle(
+                      color: _filterIndex == 0
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                      fontWeight: _filterIndex == 0
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
                     onSelected: (_) => setState(() => _filterIndex = 0),
                   ),
                   ChoiceChip(
                     label: const Text('Expense'),
                     selected: _filterIndex == 1,
+                    selectedColor: AppColors.expense.withValues(alpha: 0.20),
+                    labelStyle: TextStyle(
+                      color: _filterIndex == 1
+                          ? AppColors.expense
+                          : AppColors.textSecondary,
+                      fontWeight: _filterIndex == 1
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
                     onSelected: (_) => setState(() => _filterIndex = 1),
                   ),
                   ChoiceChip(
                     label: const Text('Income'),
                     selected: _filterIndex == 2,
+                    selectedColor: AppColors.mint.withValues(alpha: 0.25),
+                    labelStyle: TextStyle(
+                      color: _filterIndex == 2
+                          ? const Color(0xFF0D9488)
+                          : AppColors.textSecondary,
+                      fontWeight: _filterIndex == 2
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
                     onSelected: (_) => setState(() => _filterIndex = 2),
                   ),
                 ],
@@ -213,7 +240,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                     value: Money.fromMinorUnits(
                                       income.minorUnits - expense.minorUnits,
                                     ).format(),
-                                    color: AppColors.primary,
+                                    color:
+                                        (income.minorUnits >=
+                                            expense.minorUnits)
+                                        ? const Color(0xFF0D9488)
+                                        : AppColors.expense,
                                   ),
                                 ),
                               ],
