@@ -82,3 +82,26 @@
 - Calendar-day math uses `DateTime(y, m, d ± n, hour, minute)` to preserve local wall-clock time across DST instead of adding fixed 24-hour durations.
 
 **Why:** Matches approved recurrence requirements and prevents silent incorrect schedules.
+
+## ADR-014: Android AlarmManager reminder scheduling
+
+**Decision:**
+- Schedule reminders with native Kotlin `AlarmManager` via a MethodChannel (`com.dulmina.moneymanager/reminders`).
+- Prefer exact alarms when `canScheduleExactAlarms()` is true; otherwise use inexact `setAndAllowWhileIdle` / `set` fallback.
+- Persist a SharedPreferences schedule snapshot (including recurrence metadata) for `BOOT_COMPLETED` / package-replaced reschedule without Flutter.
+- Each firing carries `event_id = reminderId-triggerAtMillis` for duplicate suppression and future Milestone 12 RemoteInput idempotency.
+- After a notification fires, native code advances recurrence and re-arms the next alarm when possible.
+- Never promise universally exact delivery; Settings explains exact-alarm and notification permission limits.
+
+**Why:** Meets Milestone 11 reliability requirements and stays compatible with Milestone 12 background expense entry.
+
+## ADR-015: Direct native Android notification permissions
+
+**Decision:**
+- Implement notification permission checking (`NotificationManagerCompat.areNotificationsEnabled`) and requesting (`POST_NOTIFICATIONS` runtime prompt on Android 13+) directly in `MainActivity.kt` over the existing `com.dulmina.moneymanager/reminders` MethodChannel.
+- Avoid external third-party permission plugins (e.g. `permission_handler`).
+
+**Why:**
+- Eliminates AGP 9.3+ Gradle compatibility conflicts with third-party plugin subprojects.
+- Reduces dependency footprint while keeping permission handling native, lightweight, and directly testable.
+- Matches the established pattern used for exact-alarm permission querying.

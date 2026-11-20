@@ -1,15 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/widgets/app_card.dart';
+import '../../reminders/data/reminder_providers.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
@@ -22,7 +24,7 @@ class SettingsScreen extends StatelessWidget {
                   icon: Icons.notifications_outlined,
                   title: 'Notifications & Reminders',
                   subtitle: 'Permission help and reminder preferences',
-                  onTap: () {},
+                  onTap: () => _openNotificationHelp(context, ref),
                 ),
                 const Divider(),
                 _SettingsTile(
@@ -57,6 +59,88 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _openNotificationHelp(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final permissions = ref.read(reminderPermissionServiceProvider);
+    final status = await permissions.currentStatus();
+    if (!context.mounted) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.xxl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Reminder permissions',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                status.notificationsGranted
+                    ? 'Notifications: allowed'
+                    : 'Notifications: not allowed — reminders cannot appear.',
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                status.exactAlarmsAllowed
+                    ? 'Exact alarms: allowed'
+                    : 'Exact alarms: limited — reminders may arrive a bit late '
+                          '(Android battery rules). Manual expense entry still works.',
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              FilledButton(
+                onPressed: () async {
+                  await permissions.requestNotificationPermission();
+                  if (context.mounted) Navigator.pop(context);
+                },
+                child: const Text('Request notification permission'),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton(
+                onPressed: () => permissions.openNotificationSettings(),
+                child: const Text('Open notification settings'),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton(
+                onPressed: () => permissions.openExactAlarmSettings(),
+                child: const Text('Open exact alarm settings'),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextButton(
+                onPressed: () async {
+                  await ref.read(reminderActionsProvider).resyncAll();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Reminders re-synced with Android alarms.',
+                        ),
+                      ),
+                    );
+                    Navigator.pop(context);
+                  }
+                },
+                child: const Text('Re-sync reminder alarms'),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
