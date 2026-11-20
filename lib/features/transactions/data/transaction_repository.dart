@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/utilities/money.dart';
+import '../../reminders/data/android_reminder_scheduler.dart';
 
 class TransactionRepository {
   TransactionRepository(this._db);
@@ -147,5 +148,37 @@ class TransactionRepository {
             .get();
     final total = rows.fold<int>(0, (sum, row) => sum + row.amountMinor);
     return Money.fromMinorUnits(total);
+  }
+
+  /// Reconciles expenses entered directly via Android notification replies into Drift.
+  Future<int> syncPendingNotificationExpenses(
+    AndroidReminderScheduler scheduler,
+  ) async {
+    final pending = await scheduler.getPendingNotificationExpenses();
+    var synced = 0;
+    for (final item in pending) {
+      if (item.amountMinor <= 0 || item.idempotencyKey.isEmpty) {
+        continue;
+      }
+      try {
+        await create(
+          amount: Money.fromMinorUnits(item.amountMinor),
+          type: 'expense',
+          categoryId: item.categoryId,
+          title: item.title,
+          occurredAt: DateTime.fromMillisecondsSinceEpoch(
+            item.occurredAtMillis,
+            isUtc: true,
+          ),
+          source: item.source,
+          idempotencyKey: item.idempotencyKey,
+        );
+        await scheduler.markNotificationExpenseSynced(item.idempotencyKey);
+        synced++;
+      } catch (_) {
+        // Skip malformed entries and continue
+      }
+    }
+    return synced;
   }
 }

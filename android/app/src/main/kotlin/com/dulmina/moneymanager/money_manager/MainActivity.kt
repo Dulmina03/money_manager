@@ -147,6 +147,22 @@ class MainActivity : FlutterActivity() {
                         result.success(true)
                     }
 
+                    "getPendingNotificationExpenses" -> {
+                        val store = NotificationExpenseStore(this)
+                        val items = store.getPendingForFlutter().map { it.toMap() }
+                        result.success(items)
+                    }
+
+                    "markNotificationExpenseSynced" -> {
+                        val key = call.argument<String>("idempotencyKey")
+                        if (key != null) {
+                            NotificationExpenseStore(this).markSynced(key)
+                            result.success(true)
+                        } else {
+                            result.error("bad_args", "idempotencyKey required", null)
+                        }
+                    }
+
                     else -> result.notImplemented()
                 }
             }

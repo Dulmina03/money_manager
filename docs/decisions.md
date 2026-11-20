@@ -105,3 +105,19 @@
 - Eliminates AGP 9.3+ Gradle compatibility conflicts with third-party plugin subprojects.
 - Reduces dependency footprint while keeping permission handling native, lightweight, and directly testable.
 - Matches the established pattern used for exact-alarm permission querying.
+
+## ADR-016: Notification RemoteInput expense entry architecture
+
+**Decision:**
+- Use a dedicated `NotificationReplyReceiver` (BroadcastReceiver) to handle Android RemoteInput replies from reminder notifications, completely separate from `ReminderAlarmReceiver`.
+- `AmountParser` validates and converts user-entered strings to integer minor units (scale 100), rejecting negatives, zeros, >2 decimal places, and excessively large values.
+- `NotificationExpenseStore` persists pending expenses in SharedPreferences (JSON inbox journal) **and** attempts a direct background SQLite insert into Drift's database file. The inbox journal survives process death and is reconciled into Drift on Flutter startup.
+- Idempotency is enforced at three levels: (1) `NotificationExpenseStore.isHandled` checks a capped set of previously processed keys, (2) the Drift `idempotencyKey` column prevents duplicate rows, (3) `syncPendingNotificationExpenses` gracefully handles re-sync of already-inserted entries.
+- The RemoteInput PendingIntent uses `FLAG_MUTABLE` on Android 12+ (required for RemoteInput) and `FLAG_UPDATE_CURRENT` for consistent behavior.
+- On invalid amount input, the error notification re-presents the RemoteInput field for retry with the same event ID.
+
+**Why:**
+- Flutter Activity may not be alive when the user replies from the notification shade — the receiver must work independently.
+- Direct SQLite write gives immediate visibility if the user opens the app quickly; the inbox journal guarantees no data loss if the direct write fails.
+- Three-layer idempotency prevents any duplicate expense regardless of timing, retries, or race conditions.
+- Separate receiver keeps alarm scheduling and expense handling loosely coupled.

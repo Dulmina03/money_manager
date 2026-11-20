@@ -4,11 +4,14 @@ Last updated: 2026-11-20
 
 ## Current milestone
 
-**Milestone 11 — Reminders (COMPLETE)**
-- Recurrence engine: all 5 recurrence modes (one-time, daily, weekly, monthly with missing-day skips, custom with anchored intervals).
-- UI CRUD: reminders list, create/edit screen with recurrence selectors, enable/disable toggle switches.
-- Android Notification Scheduling: Kotlin `AlarmManager` (`setExactAndAllowWhileIdle` + inexact fallback), `ReminderAlarmReceiver`, `BootCompletedReceiver`, SharedPreferences persistence for reboot resilience, native recurrence advancement, and runtime notification permission checks via native MethodChannel.
-- App startup reconciliation: `bootstrap.dart` re-arms native alarms from Drift database.
+**Milestone 12 — Notification Direct Entry (COMPLETE — awaiting physical device verification)**
+- Android RemoteInput inline reply: user enters expense amount directly into the notification.
+- NotificationReplyReceiver: BroadcastReceiver validates amount via AmountParser, enforces idempotency, persists via NotificationExpenseStore, updates notification with confirmation/error.
+- NotificationExpenseStore: SharedPreferences inbox journal + direct background SQLite insert into Drift DB, idempotency key deduplication (capped at 200 keys).
+- Flutter sync on startup: `syncPendingNotificationExpenses()` reconciles any pending native entries into Drift and marks them synced via MethodChannel.
+- Full MethodChannel API: `getPendingNotificationExpenses`, `markNotificationExpenseSynced`.
+- PendingNotificationExpense data class with Dart/Kotlin parity.
+- Bootstrap wired: sync runs before alarm reschedule on every app launch.
 
 ## Completed milestones
 
@@ -26,7 +29,7 @@ Last updated: 2026-11-20
 | 09 Financial Reports | DONE | Category breakdown pie/donut charts, spending trends |
 | 10 Budgets & Forecast | DONE | Monthly/category budgets, threshold alerts, month-end estimate |
 | 11 Reminders | DONE | Recurrence engine, CRUD UI, Android AlarmManager, reboot receiver |
-| 12 Notification Direct Entry | PENDING | Kotlin RemoteInput, background persistence, idempotency |
+| 12 Notification Direct Entry | DONE (code) | Kotlin RemoteInput, background persistence, idempotency, Flutter sync. **Physical device verification required.** |
 | 13 Reliability | PENDING | Timezone, Doze, reboot recovery tests, stress validation |
 | 14 Settings & Export | PENDING | Currency preferences, CSV/JSON export |
 | 15 Android Release Preparation | PENDING | Icons, release signing, production build |
@@ -34,23 +37,36 @@ Last updated: 2026-11-20
 
 ## Git state
 
-- Current branch: `feat/11-android-notification-scheduling`
-- Merging to `dev` after verification
-- Target next branch: `feat/12-notification-reply`
+- Current branch: `feat/12-notification-reply`
+- Merging to `dev` after commit
+- Target next branch: `test/13-reliability`
 
 ## Test results (executed)
 
 | Check | Result | Notes |
 |---|---|---|
-| `dart format` | PASS | Clean |
+| `dart format` | PASS | Clean, 0 changes |
 | `flutter analyze` | PASS | 0 issues |
-| `flutter test` | PASS | 62 tests passed |
-| `flutter build apk --debug` | PASS | APK generated (196 MB) |
+| `flutter test` | PASS | 72 tests passed (10 new M12 tests) |
+| `flutter build apk --debug` | PASS | APK built successfully |
+
+## New Milestone 12 tests added
+
+- `idempotencyKey prevents duplicate inserts` — repository-level dedup
+- `syncPendingNotificationExpenses syncs pending expenses into Drift and marks them synced` — 2 pending → 2 transactions + markSynced calls
+- `sync skips invalid entries (zero amount / empty key)` — validation guard
+- `sync is idempotent — re-running does not duplicate` — same key twice → 1 transaction
+- `PendingNotificationExpense fromMap parses all fields` — Dart model parsing
+- `PendingNotificationExpense fromMap uses defaults for missing fields` — safe fallback
+- `getPendingNotificationExpenses parses native response` — MethodChannel response parsing
+- `markNotificationExpenseSynced invokes channel` — channel invocation
+- `getPendingNotificationExpenses returns empty on unsupported platform` — platform guard
+- `getPendingNotificationExpenses handles null/empty response` — null-safety
 
 ## External blockers
 
-1. Physical phone for Milestone 12 notification reply release gate (`Breakfast` reminder -> reply `250` -> verify 1 expense).
+1. Physical phone for Milestone 12 notification reply release gate (`Breakfast` reminder → reply `250` → verify 1 expense).
 
 ## Next autonomous action
 
-Commit and merge `feat/11-android-notification-scheduling` into `dev`, push to GitHub, and create branch `feat/12-notification-reply` for Milestone 12.
+Commit Milestone 12, merge into `dev`, push to GitHub.
