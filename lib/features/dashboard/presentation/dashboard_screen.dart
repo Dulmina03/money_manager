@@ -10,6 +10,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utilities/money.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../calendar/domain/calendar_math.dart';
+import '../../forecast/domain/month_end_forecast.dart';
 import '../../transactions/data/transaction_providers.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -112,6 +114,8 @@ class DashboardScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
+                        const SizedBox(height: AppSpacing.md),
+                        _ForecastCard(expense: summary.expense, asOf: now),
                       ],
                     ),
                     loading: () => const Padding(
@@ -217,6 +221,49 @@ class DashboardScreen extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ForecastCard extends StatelessWidget {
+  const _ForecastCard({required this.expense, required this.asOf});
+
+  final Money expense;
+  final DateTime asOf;
+
+  @override
+  Widget build(BuildContext context) {
+    final forecast = MonthEndForecast.project(
+      monthToDateExpense: expense,
+      asOf: asOf,
+      daysInMonth: CalendarMath.daysInMonth(asOf),
+    );
+
+    return AppCard(
+      color: AppColors.lavender.withValues(alpha: 0.35),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Month-end estimate',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            forecast?.estimatedMonthEndExpense.format() ?? '—',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            forecast == null
+                ? 'Estimate unavailable.'
+                : 'Estimated from spending so far '
+                      '(day ${forecast.elapsedDays} of ${forecast.daysInMonth}). '
+                      'This is an estimate, not a guarantee.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
       ),
     );
   }
