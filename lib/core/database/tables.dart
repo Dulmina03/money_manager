@@ -20,7 +20,7 @@ class Transactions extends Table {
   IntColumn get amountMinor => integer()();
   TextColumn get type => text()(); // expense | income
   IntColumn get categoryId => integer().references(Categories, #id)();
-  TextColumn get title => text().withLength(min: 1, max: 120)();
+  TextColumn get title => text().withLength(min: 0, max: 120)();
   TextColumn get note => text().nullable()();
   DateTimeColumn get occurredAt => dateTime()();
   DateTimeColumn get createdAt => dateTime()();

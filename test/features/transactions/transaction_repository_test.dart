@@ -309,6 +309,91 @@ void main() {
     });
   });
 
+  test(
+    'supports creating and updating transactions with empty title',
+    () async {
+      final expenseCatId = (await categories.getByKind('expense')).first.id;
+      final incomeCatId = (await categories.getByKind('income')).first.id;
+
+      // Create expense with empty title
+      final expId = await transactions.create(
+        amount: Money.fromMinorUnits(5000),
+        type: 'expense',
+        categoryId: expenseCatId,
+        title: '',
+        occurredAt: DateTime.utc(2025, 3, 1, 10),
+      );
+      final exp = await transactions.getById(expId);
+      expect(exp, isNotNull);
+      expect(exp!.title, '');
+
+      // Create income with empty title
+      final incId = await transactions.create(
+        amount: Money.fromMinorUnits(150000),
+        type: 'income',
+        categoryId: incomeCatId,
+        title: '   ',
+        occurredAt: DateTime.utc(2025, 3, 1, 11),
+      );
+      final inc = await transactions.getById(incId);
+      expect(inc, isNotNull);
+      expect(inc!.title, '');
+
+      // Update to empty title
+      await transactions.update(
+        id: expId,
+        amount: Money.fromMinorUnits(6000),
+        type: 'expense',
+        categoryId: expenseCatId,
+        title: '',
+        occurredAt: DateTime.utc(2025, 3, 1, 10),
+      );
+      final updatedExp = await transactions.getById(expId);
+      expect(updatedExp!.title, '');
+    },
+  );
+
+  test('supports creating and updating transactions with empty title', () async {
+    final expenseCatId = (await categories.getByKind('expense')).first.id;
+    final incomeCatId = (await categories.getByKind('income')).first.id;
+
+    // Create expense with empty title
+    final expId = await transactions.create(
+      amount: Money.fromMinorUnits(5000),
+      type: 'expense',
+      categoryId: expenseCatId,
+      title: '',
+      occurredAt: DateTime.utc(2025, 3, 1, 10),
+    );
+    final exp = await transactions.getById(expId);
+    expect(exp, isNotNull);
+    expect(exp!.title, '');
+
+    // Create income with empty title
+    final incId = await transactions.create(
+      amount: Money.fromMinorUnits(150000),
+      type: 'income',
+      categoryId: incomeCatId,
+      title: '   ',
+      occurredAt: DateTime.utc(2025, 3, 1, 11),
+    );
+    final inc = await transactions.getById(incId);
+    expect(inc, isNotNull);
+    expect(inc!.title, '');
+
+    // Update to empty title
+    await transactions.update(
+      id: expId,
+      amount: Money.fromMinorUnits(6000),
+      type: 'expense',
+      categoryId: expenseCatId,
+      title: '',
+      occurredAt: DateTime.utc(2025, 3, 1, 10),
+    );
+    final updatedExp = await transactions.getById(expId);
+    expect(updatedExp!.title, '');
+  });
+
   group('PendingNotificationExpense', () {
     test('fromMap parses all fields', () {
       final exp = PendingNotificationExpense.fromMap({

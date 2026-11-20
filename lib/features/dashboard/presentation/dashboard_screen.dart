@@ -11,6 +11,7 @@ import '../../../core/utilities/money.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../calendar/domain/calendar_math.dart';
+import '../../categories/data/category_providers.dart';
 import '../../forecast/domain/month_end_forecast.dart';
 import '../../transactions/data/transaction_providers.dart';
 
@@ -25,6 +26,7 @@ class DashboardScreen extends ConsumerWidget {
       monthSummaryProvider((year: now.year, month: now.month)),
     );
     final recentAsync = ref.watch(recentTransactionsProvider);
+    final categoriesById = ref.watch(categoriesByIdProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -182,25 +184,70 @@ class DashboardScreen extends ConsumerWidget {
                           children: [
                             for (var i = 0; i < items.length; i++) ...[
                               if (i > 0) const Divider(height: 1),
-                              ListTile(
-                                onTap: () => context.push(
-                                  '${AppRoutes.addTransaction}/${items[i].id}',
-                                ),
-                                title: Text(items[i].title),
-                                subtitle: Text(
-                                  DateFormat('MMM d • h:mm a')
-                                      .format(items[i].occurredAt.toLocal()),
-                                ),
-                                trailing: Text(
-                                  '${items[i].type == 'expense' ? '-' : '+'}'
-                                  '${Money.fromMinorUnits(items[i].amountMinor).format()}',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: items[i].type == 'expense'
-                                        ? AppColors.expense
-                                        : AppColors.mint,
-                                  ),
-                                ),
+                              Builder(
+                                builder: (context) {
+                                  final tx = items[i];
+                                  final cat = categoriesById[tx.categoryId];
+                                  final catName = cat?.name ?? 'Uncategorized';
+                                  final hasCustomTitle =
+                                      tx.title.trim().isNotEmpty &&
+                                      tx.title.trim() != '—' &&
+                                      tx.title.trim() != catName;
+                                  final isExpense = tx.type == 'expense';
+
+                                  return ListTile(
+                                    onTap: () => context.push(
+                                      '${AppRoutes.addTransaction}/${tx.id}',
+                                    ),
+                                    leading: CircleAvatar(
+                                      radius: 18,
+                                      backgroundColor:
+                                          (isExpense
+                                                  ? AppColors.expense
+                                                  : AppColors.mint)
+                                              .withValues(alpha: 0.18),
+                                      child: Icon(
+                                        isExpense
+                                            ? Icons.arrow_upward_rounded
+                                            : Icons.arrow_downward_rounded,
+                                        color: isExpense
+                                            ? AppColors.expense
+                                            : const Color(0xFF0D9488),
+                                        size: 18,
+                                      ),
+                                    ),
+                                    title: Text(
+                                      catName,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    subtitle: Text(
+                                      hasCustomTitle
+                                          ? '${tx.title.trim()} • ${DateFormat('MMM d • h:mm a').format(tx.occurredAt.toLocal())}'
+                                          : DateFormat(
+                                              'MMM d • h:mm a',
+                                            ).format(tx.occurredAt.toLocal()),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    trailing: Text(
+                                      '${isExpense ? '-' : '+'}'
+                                      '${Money.fromMinorUnits(tx.amountMinor).format()}',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: isExpense
+                                            ? AppColors.expense
+                                            : AppColors.mint,
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
                             ],
                           ],

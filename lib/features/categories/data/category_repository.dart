@@ -20,6 +20,15 @@ class CategoryRepository {
     return query.watch();
   }
 
+  Stream<List<Category>> watchAll({bool includeArchived = false}) {
+    final query = _db.select(_db.categories)
+      ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]);
+    if (!includeArchived) {
+      query.where((t) => t.isArchived.equals(false));
+    }
+    return query.watch();
+  }
+
   Future<List<Category>> getByKind(
     String kind, {
     bool includeArchived = false,

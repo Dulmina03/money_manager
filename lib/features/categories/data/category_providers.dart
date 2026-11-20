@@ -15,3 +15,12 @@ final expenseCategoriesProvider = StreamProvider<List<Category>>((ref) {
 final incomeCategoriesProvider = StreamProvider<List<Category>>((ref) {
   return ref.watch(categoryRepositoryProvider).watchByKind('income');
 });
+
+final allCategoriesProvider = StreamProvider<List<Category>>((ref) {
+  return ref.watch(categoryRepositoryProvider).watchAll();
+});
+
+final categoriesByIdProvider = Provider<Map<int, Category>>((ref) {
+  final cats = ref.watch(allCategoriesProvider).value ?? const [];
+  return {for (final c in cats) c.id: c};
+});

@@ -31,36 +31,12 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          // Section: General & Currency
+          // Section: General & Notifications
           Text('Preferences', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: AppSpacing.sm),
           AppCard(
             child: Column(
               children: [
-                _SettingsTile(
-                  icon: Icons.payments_outlined,
-                  title: 'Currency',
-                  subtitle:
-                      '${AppConstants.defaultCurrencyCode} (${AppConstants.defaultCurrencySymbol}) — Sri Lankan Rupee',
-                  trailing: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.lavender.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      'Permanent',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                const Divider(),
                 _SettingsTile(
                   icon: Icons.notifications_outlined,
                   title: 'Notifications & Reminders',
@@ -508,14 +484,12 @@ class _SettingsTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.onTap,
-    this.trailing,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -532,11 +506,9 @@ class _SettingsTile extends StatelessWidget {
       ),
       title: Text(title, style: Theme.of(context).textTheme.titleSmall),
       subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-      trailing:
-          trailing ??
-          (onTap != null
-              ? const Icon(Icons.chevron_right, color: AppColors.textSecondary)
-              : null),
+      trailing: onTap != null
+          ? const Icon(Icons.chevron_right, color: AppColors.textSecondary)
+          : null,
       onTap: onTap,
     );
   }
