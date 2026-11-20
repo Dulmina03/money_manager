@@ -89,3 +89,4 @@ aapt dump badging build/app/outputs/flutter-apk/app-release.apk | grep -E "packa
 # Install onto a connected Android device:
 flutter install --release
 ```
+
