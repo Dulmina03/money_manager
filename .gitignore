@@ -1,3 +1,4 @@
+# Flutter / Dart
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
@@ -6,17 +7,35 @@
 .pub/
 build/
 coverage/
+*.iml
 .idea/
 .vscode/
-*.iml
+
+# Android
 android/.gradle/
 android/local.properties
-ios/Flutter/Generated.xcconfig
-ios/Flutter/flutter_export_environment.sh
+android/**/GeneratedPluginRegistrant.java
 *.jks
 *.keystore
+
+# iOS
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Pods/
+ios/.symlinks/
+**/DerivedData/
+
+# Secrets / env
 .env
 .env.*
 !.env.example
+
+# OS
 .DS_Store
+*.log
+
+# Starter zip duplicate (kept out of Flutter tree)
 MoneyManager_Cursor_Starter/
+
+# Generated Drift (optional keep if committed — we commit generated code later)
+# *.g.dart
