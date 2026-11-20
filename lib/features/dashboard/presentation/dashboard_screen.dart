@@ -1,18 +1,28 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/utilities/money.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../transactions/data/transaction_providers.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final now = DateTime.now();
-    final monthLabel = _monthYear(now);
+    final monthLabel = DateFormat('MMM yyyy').format(now);
+    final summaryAsync = ref.watch(
+      monthSummaryProvider((year: now.year, month: now.month)),
+    );
+    final recentAsync = ref.watch(recentTransactionsProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -44,7 +54,7 @@ class DashboardScreen extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      onPressed: () {},
+                      onPressed: () => context.push(AppRoutes.reminders),
                       icon: const Icon(Icons.notifications_none_rounded),
                       tooltip: 'Reminders',
                     ),
@@ -56,55 +66,64 @@ class DashboardScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _SummaryTile(
-                          label: 'Income',
-                          value: '—',
-                          color: AppColors.mint,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: _SummaryTile(
-                          label: 'Expenses',
-                          value: '—',
-                          color: AppColors.expense,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  summaryAsync.when(
+                    data: (summary) => Column(
                       children: [
-                        Text(
-                          'Remaining',
-                          style: Theme.of(context).textTheme.labelMedium,
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          '—',
-                          style: Theme.of(context).textTheme.displaySmall,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _SummaryTile(
+                                label: 'Income',
+                                value: summary.income.format(),
+                                color: AppColors.mint,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: _SummaryTile(
+                                label: 'Expenses',
+                                value: summary.expense.format(),
+                                color: AppColors.expense,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(999),
-                          child: const LinearProgressIndicator(
-                            value: 0,
-                            minHeight: 8,
-                            backgroundColor: AppColors.progressTrack,
-                            color: AppColors.primary,
+                        AppCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Remaining',
+                                style: Theme.of(context).textTheme.labelMedium,
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                summary.balance.format(),
+                                style: Theme.of(context).textTheme.displaySmall,
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              Text(
+                                summary.expense.isZero && summary.income.isZero
+                                    ? 'Add income and expenses to see your monthly balance.'
+                                    : 'Balance = income − expenses for $monthLabel.',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          'Budget data will appear after you add transactions.',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
                       ],
+                    ),
+                    loading: () => const Padding(
+                      padding: EdgeInsets.all(AppSpacing.xxl),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                    error: (error, _) => AppCard(
+                      child: Text(
+                        'Could not load totals.',
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: AppColors.error),
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
@@ -116,30 +135,81 @@ class DashboardScreen extends StatelessWidget {
                         icon: Icons.remove_circle_outline,
                         label: 'Add Expense',
                         color: AppColors.primary,
-                        onTap: () {},
+                        onTap: () => context.push(
+                          '${AppRoutes.addTransaction}?type=expense',
+                        ),
                       ),
                       _QuickAction(
                         icon: Icons.add_circle_outline,
                         label: 'Add Income',
                         color: AppColors.mint,
-                        onTap: () {},
+                        onTap: () => context.push(
+                          '${AppRoutes.addTransaction}?type=income',
+                        ),
                       ),
                       _QuickAction(
                         icon: Icons.alarm_add_outlined,
                         label: 'Reminder',
                         color: AppColors.lavender,
-                        onTap: () {},
+                        onTap: () => context.push(AppRoutes.reminders),
                       ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  const SectionHeader(title: 'Recent transactions'),
-                  AppCard(
-                    child: Text(
-                      'No transactions yet. Tap + to add your first expense or income.',
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: AppColors.textSecondary),
+                  SectionHeader(
+                    title: 'Recent transactions',
+                    actionLabel: 'See all',
+                    onAction: () => context.go(AppRoutes.transactions),
+                  ),
+                  recentAsync.when(
+                    data: (items) {
+                      if (items.isEmpty) {
+                        return AppCard(
+                          child: Text(
+                            'No transactions yet. Tap + to add your first expense or income.',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: AppColors.textSecondary),
+                          ),
+                        );
+                      }
+                      return AppCard(
+                        padding: EdgeInsets.zero,
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < items.length; i++) ...[
+                              if (i > 0) const Divider(height: 1),
+                              ListTile(
+                                onTap: () => context.push(
+                                  '${AppRoutes.addTransaction}/${items[i].id}',
+                                ),
+                                title: Text(items[i].title),
+                                subtitle: Text(
+                                  DateFormat('MMM d • h:mm a')
+                                      .format(items[i].occurredAt.toLocal()),
+                                ),
+                                trailing: Text(
+                                  '${items[i].type == 'expense' ? '-' : '+'}'
+                                  '${Money.fromMinorUnits(items[i].amountMinor).format()}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: items[i].type == 'expense'
+                                        ? AppColors.expense
+                                        : AppColors.mint,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      );
+                    },
+                    loading: () => const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(AppSpacing.lg),
+                        child: CircularProgressIndicator(),
+                      ),
                     ),
+                    error: (error, _) => AppCard(child: Text(error.toString())),
                   ),
                   const SizedBox(height: AppSpacing.xxxl),
                 ]),
@@ -149,24 +219,6 @@ class DashboardScreen extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _monthYear(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${months[date.month - 1]} ${date.year}';
   }
 }
 

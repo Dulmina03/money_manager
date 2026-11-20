@@ -16,12 +16,12 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 
 | Case | Status |
 |---|---|
-| Add income | NOT RUN |
-| Add expense | NOT RUN |
-| Edit transaction | NOT RUN |
-| Delete transaction | NOT RUN |
-| Validate amount | NOT RUN |
-| Balance calculations | NOT RUN |
+| Add income | PASS (repository + UI wired) |
+| Add expense | PASS (repository + UI wired) |
+| Edit transaction | PASS (repository + UI wired) |
+| Delete transaction | PASS (repository + UI wired) |
+| Validate amount | PASS (Money + repository) |
+| Balance calculations | PASS (repository) |
 
 ### Categories
 

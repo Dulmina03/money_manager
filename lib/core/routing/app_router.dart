@@ -58,7 +58,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.addTransaction,
-        builder: (context, state) => const AddTransactionScreen(),
+        builder: (context, state) {
+          final type = state.uri.queryParameters['type'] ?? 'expense';
+          return AddTransactionScreen(initialType: type);
+        },
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '');
+              return AddTransactionScreen(transactionId: id);
+            },
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.categories,
