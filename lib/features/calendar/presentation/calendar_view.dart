@@ -11,6 +11,7 @@ import '../../../core/utilities/money.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/primary_button.dart';
+import '../../categories/data/category_providers.dart';
 import '../../transactions/data/transaction_providers.dart';
 import '../../transactions/domain/transaction_grouping.dart';
 import '../domain/calendar_math.dart';
@@ -48,6 +49,7 @@ class _CalendarViewState extends ConsumerState<CalendarView> {
   @override
   Widget build(BuildContext context) {
     final asyncTx = ref.watch(allTransactionsProvider);
+    final categoriesById = ref.watch(categoriesByIdProvider);
 
     return asyncTx.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -252,42 +254,60 @@ class _CalendarViewState extends ConsumerState<CalendarView> {
                 )
               else
                 for (final tx in selectedItems)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: AppCard(
-                      onTap: () =>
-                          context.push('${AppRoutes.addTransaction}/${tx.id}'),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  tx.title,
-                                  style: Theme.of(context).textTheme.titleSmall,
-                                ),
-                                Text(
-                                  DateFormat('h:mm a')
-                                      .format(tx.occurredAt.toLocal()),
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
+                  Builder(
+                    builder: (context) {
+                      final cat = categoriesById[tx.categoryId];
+                      final catName = cat?.name ?? 'Uncategorized';
+                      final hasTitle =
+                          tx.title.trim().isNotEmpty && tx.title.trim() != '—';
+                      final displayTitle = hasTitle ? tx.title.trim() : catName;
+                      final displaySubtitle = hasTitle
+                          ? '$catName • ${DateFormat('h:mm a').format(tx.occurredAt.toLocal())}'
+                          : DateFormat('h:mm a')
+                                .format(tx.occurredAt.toLocal());
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: AppCard(
+                          onTap: () => context.push(
+                            '${AppRoutes.addTransaction}/${tx.id}',
                           ),
-                          Text(
-                            '${tx.type == 'expense' ? '-' : '+'}'
-                            '${Money.fromMinorUnits(tx.amountMinor).format()}',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: tx.type == 'expense'
-                                  ? AppColors.expense
-                                  : AppColors.mint,
-                            ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      displayTitle,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall,
+                                    ),
+                                    Text(
+                                      displaySubtitle,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                '${tx.type == 'expense' ? '-' : '+'}'
+                                '${Money.fromMinorUnits(tx.amountMinor).format()}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: tx.type == 'expense'
+                                      ? AppColors.expense
+                                      : AppColors.mint,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   ),
               const SizedBox(height: AppSpacing.md),
               PrimaryButton(

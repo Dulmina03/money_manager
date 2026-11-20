@@ -11,6 +11,7 @@ import '../../../core/utilities/money.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../calendar/presentation/calendar_view.dart';
+import '../../categories/data/category_providers.dart';
 import '../data/transaction_providers.dart';
 import '../domain/transaction_grouping.dart';
 
@@ -342,6 +343,13 @@ class _TransactionTile extends ConsumerWidget {
     final isExpense = transaction.type == 'expense';
     final amount = Money.fromMinorUnits(transaction.amountMinor);
     final when = DateFormat('h:mm a').format(transaction.occurredAt.toLocal());
+    final categoriesById = ref.watch(categoriesByIdProvider);
+    final cat = categoriesById[transaction.categoryId];
+    final catName = cat?.name ?? 'Uncategorized';
+    final hasTitle =
+        transaction.title.trim().isNotEmpty && transaction.title.trim() != '—';
+    final displayTitle = hasTitle ? transaction.title.trim() : catName;
+    final displaySubtitle = hasTitle ? '$catName • $when' : when;
 
     return Dismissible(
       key: ValueKey(transaction.id),
@@ -415,10 +423,13 @@ class _TransactionTile extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        transaction.title,
+                        displayTitle,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
-                      Text(when, style: Theme.of(context).textTheme.bodySmall),
+                      Text(
+                        displaySubtitle,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ],
                   ),
                 ),
