@@ -60,7 +60,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.addTransaction,
         builder: (context, state) {
           final type = state.uri.queryParameters['type'] ?? 'expense';
-          return AddTransactionScreen(initialType: type);
+          final dateRaw = state.uri.queryParameters['date'];
+          DateTime? initialDate;
+          if (dateRaw != null) {
+            initialDate = DateTime.tryParse(dateRaw);
+          }
+          return AddTransactionScreen(
+            initialType: type,
+            initialDate: initialDate,
+          );
         },
         routes: [
           GoRoute(
