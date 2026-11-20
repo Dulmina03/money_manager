@@ -34,16 +34,22 @@ Last updated: 2026-11-20
 | 10 Budgets & Forecast | DONE | Monthly/category budgets, threshold alerts, month-end estimate |
 | 11 Reminders | DONE | Recurrence engine, CRUD UI, Android AlarmManager, reboot receiver |
 | 12 Notification Direct Entry | DONE | Kotlin RemoteInput, background persistence, idempotency, Flutter sync. Verified on Samsung Galaxy A04s (Android 14). |
-| 13 Reliability | DONE | Timezone changes, system clock changes, overdue alarm advancement, multi-reminder concurrency, UI & performance audits. |
+| 13 Reliability | DONE | Timezone changes, system clock changes, overdue alarm advancement, multi-reminder concurrency, UI & performance audits. (Physical Doze/reboot tests recorded as pending USB reconnection). |
 | 14 Settings & Export | PENDING | Currency preferences, CSV/JSON export |
 | 15 Android Release Preparation | PENDING | Icons, release signing, production build |
 | 16 iOS Preparation | PENDING | Swift UserNotifications, Apple hardware verification |
 
+## Performance Optimization (Intermediate Milestone)
+- **Status**: COMPLETE on `perf/performance-optimization` (merged to `dev`).
+- **Cold start optimization**: Bootstrap renders UI immediately; background reconciliation and alarm resync run concurrently in non-blocking microtask.
+- **Database aggregation**: `sumForMonth` optimized to native SQLite SUM queries (`selectOnly()..addColumns([amountMinor.sum()])`), eliminating O(N) model allocation in Dart heap.
+- **Physical Reliability Follow-up**: Samsung Galaxy A04s physical reliability tests (Doze, reboot broadcast) remain noted as pending reconnection.
+
 ## Git state
 
-- Current branch: `test/13-reliability`
-- Merging back to `dev`
-- Target next branch: `feat/14-settings-export`
+- Current branch: `perf/performance-optimization`
+- Merging to `dev`
+- Next milestone: `feat/14-settings-export`
 
 ## Test results (executed)
 

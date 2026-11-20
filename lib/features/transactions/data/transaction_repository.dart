@@ -138,15 +138,16 @@ class TransactionRepository {
   }) async {
     final start = DateTime.utc(year, month, 1);
     final end = DateTime.utc(year, month + 1, 1);
-    final rows =
-        await (_db.select(_db.transactions)..where(
-              (t) =>
-                  t.type.equals(type) &
-                  t.occurredAt.isBiggerOrEqualValue(start) &
-                  t.occurredAt.isSmallerThanValue(end),
-            ))
-            .get();
-    final total = rows.fold<int>(0, (sum, row) => sum + row.amountMinor);
+    final totalCol = _db.transactions.amountMinor.sum();
+    final query = _db.selectOnly(_db.transactions)
+      ..addColumns([totalCol])
+      ..where(
+        _db.transactions.type.equals(type) &
+            _db.transactions.occurredAt.isBiggerOrEqualValue(start) &
+            _db.transactions.occurredAt.isSmallerThanValue(end),
+      );
+    final row = await query.getSingle();
+    final total = row.read(totalCol) ?? 0;
     return Money.fromMinorUnits(total);
   }
 
