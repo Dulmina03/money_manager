@@ -98,9 +98,9 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Unit tests (Money) | PASS | 2026-11-20 |
 | Widget tests (shell) | PASS | 2026-11-20 |
 | Database / repository tests | PASS | seed, totals, idempotency, archive, rename |
-| Reminders recurrence & scheduler tests | PASS | 2026-11-20 (72 total unit/widget tests incl. M12) |
+| Reminders recurrence & scheduler tests | PASS | 2026-11-20 (77 total unit/widget tests incl. M12 + SQLite date repair) |
 | `flutter analyze` | PASS | 2026-11-20 (0 issues) |
-| Debug APK build (`flutter build apk --debug`) | PASS | 2026-11-20 (app-debug.apk with M12 Kotlin code) |
+| Debug APK build (`flutter build apk --debug`) | PASS | 2026-11-20 (app-debug.apk with M12 date fix) |
 | Integration tests | NOT RUN | |
 | Android instrumented | NOT RUN | |
 

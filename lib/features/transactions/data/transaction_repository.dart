@@ -175,8 +175,12 @@ class TransactionRepository {
         );
         await scheduler.markNotificationExpenseSynced(item.idempotencyKey);
         synced++;
-      } catch (_) {
-        // Skip malformed entries and continue
+      } catch (e, stack) {
+        // Log sync errors with stack trace to aid debugging without swallowing silently
+        // ignore: avoid_print
+        print(
+          'Error syncing pending notification expense (${item.idempotencyKey}): $e\n$stack',
+        );
       }
     }
     return synced;

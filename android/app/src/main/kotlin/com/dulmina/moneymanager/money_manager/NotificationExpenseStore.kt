@@ -7,10 +7,6 @@ import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
 data class PendingExpense(
     val idempotencyKey: String,
@@ -132,16 +128,18 @@ class NotificationExpenseStore(private val context: Context) {
 
     /**
      * Attempts direct background insert into Drift's SQLite database file without Flutter.
+     *
+     * Drift stores `DateTimeColumn` values as **Unix seconds** (integer) by default
+     * (`storeDateTimeAsText = false`). We must write the same format so Drift can
+     * read the row back without a FormatException.
      */
     private fun tryDirectSqliteInsert(expense: PendingExpense): Boolean {
         val dbFile = findDatabaseFile() ?: return false
         return try {
             SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
-                val isoFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
-                    timeZone = TimeZone.getTimeZone("UTC")
-                }
-                val nowStr = isoFormat.format(Date())
-                val occurredStr = isoFormat.format(Date(expense.occurredAtMillis))
+                // Drift default: DateTime stored as Unix seconds (not millis, not ISO text)
+                val nowUnixSeconds = System.currentTimeMillis() / 1000
+                val occurredUnixSeconds = expense.occurredAtMillis / 1000
 
                 val values = ContentValues().apply {
                     put("amount_minor", expense.amountMinor)
@@ -149,9 +147,9 @@ class NotificationExpenseStore(private val context: Context) {
                     put("category_id", expense.categoryId)
                     put("title", expense.title)
                     putNull("note")
-                    put("occurred_at", occurredStr)
-                    put("created_at", nowStr)
-                    put("updated_at", nowStr)
+                    put("occurred_at", occurredUnixSeconds)
+                    put("created_at", nowUnixSeconds)
+                    put("updated_at", nowUnixSeconds)
                     put("source", expense.source)
                     put("idempotency_key", expense.idempotencyKey)
                 }

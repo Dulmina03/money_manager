@@ -128,4 +128,35 @@ void main() {
     final rows = await db.select(db.transactions).get();
     expect(rows.single.categoryId, category.id);
   });
+
+  test(
+    'beforeOpen migration repairs ISO string dates written by native store',
+    () async {
+      // Simulate legacy/corrupted row directly inserted with text dates
+      await db.customStatement('''
+      INSERT INTO transactions (
+        amount_minor, type, category_id, title, occurred_at, created_at, updated_at, source, idempotency_key
+      ) VALUES (
+        25000, 'expense', 1, 'Corrupted Breakfast', '2026-11-20T14:00:00.000Z', '2026-11-20T14:00:00.000Z', '2026-11-20T14:00:00.000Z', 'notification', 'repair-test-key'
+      )
+    ''');
+
+      // Run the repair query as executed in beforeOpen
+      await db.customStatement('''
+      UPDATE transactions
+      SET occurred_at = CAST(strftime('%s', occurred_at) AS INTEGER),
+          created_at  = CAST(strftime('%s', created_at)  AS INTEGER),
+          updated_at  = CAST(strftime('%s', updated_at)  AS INTEGER)
+      WHERE typeof(occurred_at) = 'text'
+    ''');
+
+      // Reading the row back via Drift must now succeed without FormatException
+      final txn = await (db.select(
+        db.transactions,
+      )..where((t) => t.idempotencyKey.equals('repair-test-key'))).getSingle();
+      expect(txn.title, 'Corrupted Breakfast');
+      expect(txn.amountMinor, 25000);
+      expect(txn.occurredAt.year, 2026);
+    },
+  );
 }

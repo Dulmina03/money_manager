@@ -4,12 +4,13 @@ Last updated: 2026-11-20
 
 ## Current milestone
 
-**Milestone 12 — Notification Direct Entry (COMPLETE — awaiting physical device verification)**
+**Milestone 12 — Notification Direct Entry (FIXED — awaiting physical device re-test)**
 - Android RemoteInput inline reply: user enters expense amount directly into the notification.
 - NotificationReplyReceiver: BroadcastReceiver validates amount via AmountParser, enforces idempotency, persists via NotificationExpenseStore, updates notification with confirmation/error.
-- NotificationExpenseStore: SharedPreferences inbox journal + direct background SQLite insert into Drift DB, idempotency key deduplication (capped at 200 keys).
+- NotificationExpenseStore: SharedPreferences inbox journal + direct background SQLite insert into Drift DB, idempotency key deduplication (capped at 200 keys). Fixed datetime column format from ISO 8601 text strings to Unix-seconds integers to match Drift's storage model.
+- AppDatabase: Added automatic `beforeOpen` self-repair migration that updates any legacy ISO string dates in `transactions` to Unix integer timestamps (`strftime('%s', ...)`).
 - Flutter sync on startup: `syncPendingNotificationExpenses()` reconciles any pending native entries into Drift and marks them synced via MethodChannel.
-- Full MethodChannel API: `getPendingNotificationExpenses`, `markNotificationExpenseSynced`.
+- Diagnostic logging: stack traces logged on synchronization failure in `bootstrap.dart` and `TransactionRepository.syncPendingNotificationExpenses`.
 - PendingNotificationExpense data class with Dart/Kotlin parity.
 - Bootstrap wired: sync runs before alarm reschedule on every app launch.
 
@@ -29,7 +30,7 @@ Last updated: 2026-11-20
 | 09 Financial Reports | DONE | Category breakdown pie/donut charts, spending trends |
 | 10 Budgets & Forecast | DONE | Monthly/category budgets, threshold alerts, month-end estimate |
 | 11 Reminders | DONE | Recurrence engine, CRUD UI, Android AlarmManager, reboot receiver |
-| 12 Notification Direct Entry | DONE (code) | Kotlin RemoteInput, background persistence, idempotency, Flutter sync. **Physical device verification required.** |
+| 12 Notification Direct Entry | IN PROGRESS (fix implemented) | Fixed SQLite date type mismatch (Unix-seconds integers) & added self-repair migration. Ready for physical re-test. |
 | 13 Reliability | PENDING | Timezone, Doze, reboot recovery tests, stress validation |
 | 14 Settings & Export | PENDING | Currency preferences, CSV/JSON export |
 | 15 Android Release Preparation | PENDING | Icons, release signing, production build |

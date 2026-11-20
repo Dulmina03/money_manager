@@ -18,8 +18,10 @@ Future<void> bootstrap() async {
 
     // 2. Re-arm native alarms from the Drift database after process death / reboot.
     await container.read(reminderActionsProvider).resyncAll();
-  } catch (_) {
-    // Background reconciliation failures must not block app launch; manual entry still works.
+  } catch (e, stack) {
+    // Log but don't block app launch — manual entry still works.
+    debugPrint('Bootstrap sync error: $e');
+    debugPrint('$stack');
   }
 
   runApp(
