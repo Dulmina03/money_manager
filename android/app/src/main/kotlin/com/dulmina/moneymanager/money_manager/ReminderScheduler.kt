@@ -119,14 +119,37 @@ class ReminderScheduler(private val context: Context) {
     fun rescheduleAllFromStore(): Int {
         val items = store.readAll().filter { it.enabled }
         var count = 0
+        val now = System.currentTimeMillis()
         for (item in items) {
-            if (item.triggerAtMillis <= System.currentTimeMillis()) continue
+            var targetTrigger = item.triggerAtMillis
+            if (targetTrigger <= now) {
+                // If the scheduled time has passed and it's recurring, compute the next occurrence
+                if (item.recurrenceType != "oneTime") {
+                    val next = NativeRecurrence.nextTriggerMillis(
+                        afterMillis = now,
+                        hour = item.hour,
+                        minute = item.minute,
+                        recurrenceType = item.recurrenceType,
+                        recurrenceJson = item.recurrenceJson,
+                        oneTimeAtMillis = item.oneTimeAtMillis,
+                    )
+                    if (next != null && next > now) {
+                        targetTrigger = next
+                    } else {
+                        continue
+                    }
+                } else {
+                    // Missed one-time reminder
+                    continue
+                }
+            }
+
             schedule(
                 reminderId = item.reminderId,
                 categoryId = item.categoryId,
                 title = item.title,
                 message = item.message,
-                triggerAtMillis = item.triggerAtMillis,
+                triggerAtMillis = targetTrigger,
                 hour = item.hour,
                 minute = item.minute,
                 recurrenceType = item.recurrenceType,

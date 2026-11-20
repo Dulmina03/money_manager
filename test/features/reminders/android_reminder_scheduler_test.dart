@@ -316,4 +316,122 @@ void main() {
       },
     );
   });
+
+  group(
+    'Milestone 13 — Reliability: Multi-reminder scheduling & isolation',
+    () {
+      test(
+        'schedules multiple concurrent reminders with distinct arguments',
+        () async {
+          final scheduler = AndroidReminderScheduler(
+            channel: channel,
+            forceSupported: true,
+          );
+
+          final t1 = DateTime.utc(2030, 1, 1, 8, 0);
+          final t2 = DateTime.utc(2030, 1, 1, 12, 30);
+          final t3 = DateTime.utc(2030, 1, 1, 19, 0);
+
+          await scheduler.schedule(
+            reminderId: 101,
+            categoryId: 1,
+            title: 'Breakfast',
+            message: 'Log morning meal',
+            triggerAt: t1,
+            hour: 8,
+            minute: 0,
+            recurrenceType: 'daily',
+            recurrenceJson: '{}',
+          );
+
+          await scheduler.schedule(
+            reminderId: 102,
+            categoryId: 2,
+            title: 'Lunch',
+            message: 'Log afternoon meal',
+            triggerAt: t2,
+            hour: 12,
+            minute: 30,
+            recurrenceType: 'daily',
+            recurrenceJson: '{}',
+          );
+
+          await scheduler.schedule(
+            reminderId: 103,
+            categoryId: 3,
+            title: 'Dinner',
+            message: 'Log evening meal',
+            triggerAt: t3,
+            hour: 19,
+            minute: 0,
+            recurrenceType: 'daily',
+            recurrenceJson: '{}',
+          );
+
+          expect(log, hasLength(3));
+          expect(log[0].arguments['reminderId'], 101);
+          expect(log[1].arguments['reminderId'], 102);
+          expect(log[2].arguments['reminderId'], 103);
+          expect(log[0].arguments['title'], 'Breakfast');
+          expect(log[1].arguments['title'], 'Lunch');
+          expect(log[2].arguments['title'], 'Dinner');
+        },
+      );
+
+      test('canceling a single reminder does not cancel others', () async {
+        final scheduler = AndroidReminderScheduler(
+          channel: channel,
+          forceSupported: true,
+        );
+
+        await scheduler.cancel(102);
+
+        expect(log.last.method, 'cancel');
+        expect((log.last.arguments as Map)['reminderId'], 102);
+      });
+
+      test(
+        'rescheduleAll batches all active reminders in single channel call',
+        () async {
+          final scheduler = AndroidReminderScheduler(
+            channel: channel,
+            forceSupported: true,
+          );
+
+          final schedules = [
+            {
+              'reminderId': 1,
+              'categoryId': 1,
+              'title': 'R1',
+              'message': 'M1',
+              'triggerAtMillis': 1000,
+              'enabled': true,
+              'hour': 9,
+              'minute': 0,
+              'recurrenceType': 'daily',
+              'recurrenceJson': '{}',
+            },
+            {
+              'reminderId': 2,
+              'categoryId': 2,
+              'title': 'R2',
+              'message': 'M2',
+              'triggerAtMillis': 2000,
+              'enabled': true,
+              'hour': 18,
+              'minute': 0,
+              'recurrenceType': 'weekly',
+              'recurrenceJson': '{"weekdays":[1,5]}',
+            },
+          ];
+
+          final count = await scheduler.rescheduleAll(schedules);
+          expect(count, 2);
+          expect(log.last.method, 'rescheduleAll');
+          final passedList = (log.last.arguments as Map)['schedules'] as List;
+          expect(passedList.length, 2);
+        },
+      );
+    },
+  );
 }

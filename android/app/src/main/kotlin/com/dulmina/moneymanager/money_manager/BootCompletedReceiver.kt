@@ -6,7 +6,8 @@ import android.content.Intent
 import android.util.Log
 
 /**
- * Re-arms reminder alarms after device reboot / app update.
+ * Re-arms reminder alarms after device reboot, app update, timezone change,
+ * or system clock adjustments.
  * Uses the SharedPreferences schedule snapshot written by Flutter.
  */
 class BootCompletedReceiver : BroadcastReceiver() {
@@ -14,6 +15,8 @@ class BootCompletedReceiver : BroadcastReceiver() {
         val action = intent?.action ?: return
         val relevant = action == Intent.ACTION_BOOT_COMPLETED ||
             action == Intent.ACTION_MY_PACKAGE_REPLACED ||
+            action == Intent.ACTION_TIMEZONE_CHANGED ||
+            action == Intent.ACTION_TIME_CHANGED ||
             action == ReminderIds.ACTION_BOOT
         if (!relevant) return
 

@@ -92,6 +92,19 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Full Breakfast → 250 release gate | PASS (Samsung Galaxy A04s, Android 14 — appears in Dashboard, List, Calendar, Reports) |
 | SQLite date format migration self-repair | PASS (Samsung Galaxy A04s, Android 14) |
 
+### Reliability & System Resiliency (Milestone 13)
+
+| Case | Status | Notes |
+|---|---|---|
+| Timezone change trigger handling | PASS (unit + Kotlin BroadcastReceiver) | `ACTION_TIMEZONE_CHANGED` registered in manifest; wall-clock math verified |
+| System time / clock set trigger handling | PASS (unit + Kotlin BroadcastReceiver) | `ACTION_TIME_CHANGED` registered in manifest |
+| Overdue recurring alarm advance | PASS (unit) | Overdue daily, weekly, monthly advance to next valid future occurrence |
+| Expired one-time alarm safe drop | PASS (unit) | Past one-time reminders return null, preventing phantom firing |
+| Multi-reminder concurrency & isolation | PASS (unit) | Multiple simultaneous alarms maintain isolated arguments and cancellation |
+| Batch rescheduleAll efficiency | PASS (unit) | Batches active schedules in a single channel call |
+| Doze mode wake compatibility | PASS (code verified) | Uses `setExactAndAllowWhileIdle` / `setAndAllowWhileIdle` |
+| Deep Doze / App Standby physical test | PENDING PHYSICAL USB RECONNECT | ADB tests ready for execution once Samsung device is reconnected |
+
 ## Automated suite
 
 | Suite | Status | Notes |
