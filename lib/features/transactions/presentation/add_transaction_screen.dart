@@ -67,11 +67,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       setState(() => _loadingExisting = false);
       return;
     }
-
     final category = await ref
         .read(categoryRepositoryProvider)
         .getById(tx.categoryId);
-
     setState(() {
       _typeIndex = tx.type == 'income' ? 1 : 0;
       _amountController.text = Money.fromMinorUnits(tx.amountMinor)
@@ -94,35 +92,56 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   Future<void> _pickCategory() async {
     final kind = _isExpense ? 'expense' : 'income';
-    final categories = kind == 'expense'
-        ? await ref.read(expenseCategoriesProvider.future)
-        : await ref.read(incomeCategoriesProvider.future);
-
+    final repo = ref.read(categoryRepositoryProvider);
+    // Fetch fresh categories each time to avoid stale data.
+    List<Category> categories = [];
+    String? errorMsg;
+    try {
+      categories = await repo.getByKind(kind);
+    } catch (e) {
+      errorMsg = e.toString();
+    }
     if (!mounted) return;
-
+    if (errorMsg != null) {
+      await showDialog(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Error'),
+          content: Text('Failed to load categories: $errorMsg'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     final selected = await showModalBottomSheet<Category>(
       context: context,
       showDragHandle: true,
-      builder: (context) {
+      builder: (c) {
+        if (categories.isEmpty) {
+          return const Center(
+            child: Text('No categories – add one in Settings'),
+          );
+        }
         return ListView.builder(
           itemCount: categories.length,
-          itemBuilder: (context, index) {
-            final category = categories[index];
+          itemBuilder: (c2, i) {
+            final cat = categories[i];
             return ListTile(
-              title: Text(category.name),
-              onTap: () => Navigator.pop(context, category),
+              title: Text(cat.name),
+              onTap: () => Navigator.pop(c, cat),
             );
           },
         );
       },
     );
-
     if (selected != null) {
       setState(() {
-        _category = selected;
-        if (_titleController.text.trim().isEmpty) {
-          _titleController.text = selected.name;
-        }
+        _category = selected; // Do NOT auto‑populate title
       });
     }
   }
@@ -135,13 +154,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       lastDate: DateTime(2100),
     );
     if (date == null || !mounted) return;
-
     final time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_occurredAt),
     );
     if (time == null) return;
-
     setState(() {
       _occurredAt = DateTime(
         date.year,
@@ -158,7 +175,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       _error = null;
       _saving = true;
     });
-
     final amount = Money.tryParse(_amountController.text);
     if (amount == null || amount.minorUnits <= 0) {
       setState(() {
@@ -167,7 +183,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       });
       return;
     }
-
     if (_category == null) {
       setState(() {
         _error = 'Please choose a category.';
@@ -175,15 +190,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       });
       return;
     }
-
-    final title = _titleController.text.trim().isEmpty
-        ? _category!.name
-        : _titleController.text.trim();
-
+    final title = _titleController.text.trim();
     try {
       final repo = ref.read(transactionRepositoryProvider);
       final type = _isExpense ? 'expense' : 'income';
-
       if (_isEditing) {
         await repo.update(
           id: widget.transactionId!,
@@ -204,16 +214,52 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
           occurredAt: _occurredAt,
         );
       }
-
       if (!mounted) return;
       final now = DateTime.now();
       ref.invalidate(monthSummaryProvider((year: now.year, month: now.month)));
+      ref.invalidate(recentTransactionsProvider);
+      ref.invalidate(allTransactionsProvider);
       context.pop();
-    } catch (e) {
+    } catch (_) {
       setState(() {
         _error = 'Could not save. Please try again.';
         _saving = false;
       });
+    }
+  }
+
+  Future<void> _confirmDelete() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Delete transaction'),
+        content: const Text(
+          'Are you sure you want to delete this transaction? This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      final repo = ref.read(transactionRepositoryProvider);
+      await repo.delete(widget.transactionId!);
+      if (!mounted) return;
+      final now = DateTime.now();
+      ref.invalidate(monthSummaryProvider((year: now.year, month: now.month)));
+      ref.invalidate(recentTransactionsProvider);
+      ref.invalidate(allTransactionsProvider);
+      context.pop();
+    } catch (_) {
+      setState(() => _error = 'Could not delete. Please try again.');
     }
   }
 
@@ -222,9 +268,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     if (_loadingExisting) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-
     final dateLabel = DateFormat('MMM d, yyyy • h:mm a').format(_occurredAt);
-
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -232,6 +276,15 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               ? (_isExpense ? 'Edit Expense' : 'Edit Income')
               : (_isExpense ? 'Add Expense' : 'Add Income'),
         ),
+        actions: _isEditing
+            ? [
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: 'Delete transaction',
+                  onPressed: _confirmDelete,
+                ),
+              ]
+            : null,
       ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -250,6 +303,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             },
           ),
           const SizedBox(height: AppSpacing.xl),
+          // Amount
           Text('Amount', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: AppSpacing.sm),
           TextField(
@@ -261,13 +315,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text('Title', style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _titleController,
-            decoration: const InputDecoration(hintText: 'e.g. Breakfast'),
-          ),
-          const SizedBox(height: AppSpacing.lg),
+          // Category
           Text('Category', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: AppSpacing.sm),
           InkWell(
@@ -288,6 +336,27 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
+          // Title (optional)
+          Text('Title', style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _titleController,
+            decoration: const InputDecoration(hintText: 'e.g. Breakfast'),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          // Note (optional)
+          Text(
+            'Note (optional)',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _noteController,
+            maxLines: 3,
+            decoration: const InputDecoration(hintText: 'Add a note'),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          // Date & time
           Text('Date & time', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: AppSpacing.sm),
           InkWell(
@@ -303,17 +372,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            'Note (optional)',
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _noteController,
-            maxLines: 3,
-            decoration: const InputDecoration(hintText: 'Add a note'),
-          ),
+          const SizedBox(height: AppSpacing.xxl),
           if (_error != null) ...[
             const SizedBox(height: AppSpacing.lg),
             Text(
@@ -322,7 +381,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                   ?.copyWith(color: AppColors.error),
             ),
           ],
-          const SizedBox(height: AppSpacing.xxl),
           PrimaryButton(
             label: _saving
                 ? 'Saving…'

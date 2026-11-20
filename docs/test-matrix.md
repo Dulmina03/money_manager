@@ -129,6 +129,43 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Release APK compilation | PASS | `flutter build apk --release` compiled (64MB) |
 | Physical installation on A04s | REQUIRES PHYSICAL DEVICE | Pending device reconnection |
 
+### Transaction Improvements & Data Import (Milestone 16)
+
+| Case | Status | Notes |
+|---|---|---|
+| Transaction delete button (edit mode only) | PASS | Trash icon in AppBar; hidden in add mode |
+| Delete confirmation dialog | PASS | Cancel returns without deleting |
+| Delete invalidates providers | PASS | monthSummary, recent, allTransactions refreshed |
+| Optional title — empty saves as empty string | PASS | No auto-populate from category selection |
+| Form order: Amount → Category → Title → Note → Date | PASS | Verified in widget tree |
+| Fresh category selector (DB query each time) | PASS | Error dialog on fetch failure |
+| CSV import — basic required columns | PASS | Date, Type, Amount |
+| CSV import — all optional columns | PASS | Time, Currency, Category, Title, Note |
+| CSV import — quoted fields with commas | PASS | RFC 4180 parsing |
+| CSV import — escaped double quotes | PASS | `""` → `"` |
+| CSV import — multiline notes | PASS | Quoted newlines preserved |
+| CSV import — invalid dates skipped with error | PASS | Row-level error reporting |
+| CSV import — invalid amounts skipped | PASS | Zero and non-numeric rejected |
+| CSV import — type aliases (debit/credit) | PASS | Mapped to expense/income |
+| CSV import — foreign currency rejection | PASS | ForeignCurrencyException thrown |
+| CSV import — LKR and blank currency accepted | PASS | Both treated as valid LKR |
+| CSV import — empty file rejection | PASS | ImportValidationException |
+| CSV import — missing required column | PASS | ImportValidationException |
+| CSV import — duplicate detection | PASS | Second import skips all rows |
+| CSV import — unknown category fallback | PASS | Falls back to "Other" |
+| JSON import — bare transaction list | PASS | Array of objects |
+| JSON import — full backup envelope | PASS | Only transactions imported |
+| JSON import — foreign currency rejection | PASS | ForeignCurrencyException |
+| JSON import — malformed JSON | PASS | ImportValidationException |
+| JSON import — empty list | PASS | ImportValidationException |
+| JSON import — invalid dates skipped | PASS | Error recorded per item |
+| JSON import — idempotency key dedup | PASS | Existing key → skip |
+| JSON import — unknown categoryId fallback | PASS | Falls back to "Other" |
+| Import preserves budgets | PASS | Budget rows unchanged |
+| Import preserves reminders | PASS | Reminder rows unchanged |
+| Import preserves existing transactions | PASS | No overwrite or deletion |
+| Unsupported file type rejection | PASS | .xlsx etc. rejected |
+
 
 
 | Overdue recurring alarm advance | PASS (unit) | Overdue daily, weekly, monthly advance to next valid future occurrence |
@@ -145,9 +182,11 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Unit tests (Money) | PASS | 2026-11-20 |
 | Widget tests (shell) | PASS | 2026-11-20 |
 | Database / repository tests | PASS | seed, totals, idempotency, archive, rename |
-| Reminders recurrence & scheduler tests | PASS | 2026-11-20 (77 total unit/widget tests incl. M12 + SQLite date repair) |
+| Import service tests | PASS | 2026-11-20 (19 tests: CSV, JSON, validation, dedup, preservation) |
+| Reminders recurrence & scheduler tests | PASS | 2026-11-20 |
 | `flutter analyze` | PASS | 2026-11-20 (0 issues) |
-| Debug APK build (`flutter build apk --debug`) | PASS | 2026-11-20 (app-debug.apk with M12 date fix) |
+| `flutter test` | PASS | 2026-11-20 (119 total tests, all pass) |
+| Debug APK build (`flutter build apk --debug`) | PASS | 2026-11-20 (app-debug.apk) |
 | Integration tests | NOT RUN | |
 | Android instrumented | NOT RUN | |
 

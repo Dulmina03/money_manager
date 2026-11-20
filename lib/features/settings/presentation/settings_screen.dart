@@ -7,7 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:go_router/go_router.dart';
+
 import '../../../core/constants/app_constants.dart';
+import '../../../core/routing/app_routes.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -91,11 +94,19 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const Divider(),
                 _SettingsTile(
-                  icon: Icons.settings_backup_restore_outlined,
+                  icon: Icons.restore_outlined,
                   title: 'Restore Backup (JSON)',
-                  subtitle: 'Validate and restore data safely with replace or merge mode',
+                  subtitle: 'Replace app data from a local JSON backup file',
                   onTap: () => _restoreJsonBackup(context, ref),
                 ),
+                const Divider(),
+                _SettingsTile(
+                  icon: Icons.upload_file,
+                  title: 'Import Transactions',
+                  subtitle: 'Import CSV or JSON transaction data',
+                  onTap: () => context.go(AppRoutes.import),
+                ),
+                const Divider(),
               ],
             ),
           ),

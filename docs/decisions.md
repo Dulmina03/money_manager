@@ -155,3 +155,30 @@
 **Why:**
 - Ensures release builds are optimized without stripping crucial background notification and alarm receivers, prevents exposing credentials to Git, and establishes clean visual brand identity on Android home screens.
 
+## ADR-020: Transaction UI Improvements — Delete, Optional Title, Fresh Categories
+
+**Decision:**
+- Transaction deletion: Added a delete action (trash icon in AppBar) visible only when editing an existing transaction. Requires explicit confirmation dialog before deletion. Invalidates `monthSummaryProvider`, `recentTransactionsProvider`, and `allTransactionsProvider` to refresh all dependent views.
+- Optional title: Title field no longer requires validation. Empty titles are stored as empty strings. Selecting a category does NOT auto-populate the title field. The DB column `title` retains its `min: 1` constraint; the import service substitutes `—` for truly empty titles to satisfy this.
+- Fresh category selector: `_pickCategory()` queries the `CategoryRepository` directly on each invocation (`repo.getByKind(kind)`) instead of reading from a cached Riverpod provider. If the query fails, an error dialog is shown; the user is not left with stale or empty data.
+- Form field order: Amount → Category → Title (optional) → Note (optional) → Date & Time.
+
+**Why:**
+- Delete completes CRUD for transactions. Fresh category fetch eliminates stale-data bugs. Optional title removes friction for quick entries. Field order matches natural input flow.
+
+## ADR-021: CSV & JSON Transaction Import with LKR-Only Enforcement
+
+**Decision:**
+- Implemented a standalone `ImportService` that parses CSV (RFC 4180) and JSON files, validates each row, and inserts all valid rows in a single atomic SQLite transaction via `_db.transaction()`.
+- CSV parser handles quoted fields with embedded commas, newlines, and escaped double quotes. Required columns: `Date`, `Type`, `Amount`. Optional: `Time`, `Currency`, `Category`, `Title`, `Note`.
+- JSON parser accepts both a bare `List<transaction>` and the full app backup envelope (`{version, currency, transactions, ...}`). Only the `transactions` array is imported; categories, budgets, reminders, and settings are never modified.
+- LKR enforcement: If any CSV row's `Currency` column or the JSON envelope's `currency` key contains a non-LKR value, the entire import is rejected before writing any data. Missing/blank currency is treated as LKR.
+- Duplicate detection: Each row receives a deterministic idempotency key built from date + time + type + amount + category + title. JSON rows with existing `idempotencyKey` fields reuse them. Duplicates are skipped, never overwritten.
+- Category resolution: Exact name match → partial name match → cross-type name match → fallback to "Other" (or "Other Income"). Import never creates new categories.
+- Import never touches budgets, reminders, app settings, or existing transactions.
+- Import source is tagged as `'import'` in the `source` column.
+
+**Why:**
+- Enables data migration from spreadsheets or backup files without risking existing data integrity. Atomic transactions prevent partial imports. LKR-only enforcement maintains the permanent currency requirement. Deterministic idempotency keys allow safe re-imports.
+
+
