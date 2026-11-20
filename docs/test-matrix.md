@@ -133,6 +133,13 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 
 | Case | Status | Notes |
 |---|---|---|
+| Actual Excel export verification (01-01-2026_31-12-2026.xlsx) | PASS | 461 rows, LKR 174,589, 3 categories, date range 2026-01-05 to 2026-11-10 |
+| Duplicate Account columns resolution | PASS | Positional mapping resolves source account vs numeric column |
+| LKR and Amount columns agreement check | PASS | Rejects row if mismatch exceeds 0.01 |
+| Excel date/time conversion | PASS | Preserves local wall-clock date and time |
+| Excel category emoji preservation | PASS | Preserves 🍜, 🚖, 👬🏻 |
+| Internal genuine duplicate preservation | PASS | Identical rows within file preserved |
+| Re-import duplicate prevention | PASS | Same file re-import skips 461 duplicates |
 | Transaction delete button (edit mode only) | PASS | Trash icon in AppBar; hidden in add mode |
 | Delete confirmation dialog | PASS | Cancel returns without deleting |
 | Delete invalidates providers | PASS | monthSummary, recent, allTransactions refreshed |

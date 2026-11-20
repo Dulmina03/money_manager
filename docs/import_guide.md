@@ -16,6 +16,16 @@ The Money Manager import feature lets you bring transaction data from an externa
 
 ## Supported file formats
 
+### Excel (.xlsx)
+
+The importer natively accepts exports from Money Manager applications:
+- Looks for the sheet named **Money Manager** (or the primary worksheet).
+- Handles multiple columns named **Account** by position and semantic mapping: the first column represents the source account (e.g. `Cash`), while the second numeric column is ignored.
+- Verifies consistency between `LKR` and `Amount` columns.
+- Preserves full timestamps (date and time) and category emojis (e.g. `🍜 Food`, `🚖 Transport`, `👬🏻 Social Life`).
+- Automatically provisions new categories if they do not already exist in the database.
+- Idempotency combines file fingerprint and row indices, ensuring genuine duplicate rows within the source file are kept while re-importing the same file skips all duplicates.
+
 ### CSV
 
 The importer accepts RFC 4180-compliant CSV files.

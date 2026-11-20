@@ -9,12 +9,14 @@ Last updated: 2026-11-20
 - **Optional transaction title**: Removed mandatory title validation; empty title stored as empty string; selecting a category does NOT auto-populate the title; fallback display `—` in import when title is blank.
 - **Fresh category selector**: `_pickCategory()` queries the database every time (no stale cached provider data); error dialog if DB fetch fails; supports both expense and income categories.
 - **Form field order**: Amount → Category → Title → Note → Date & Time (as requested).
-- **CSV & JSON transaction import**: Full import feature accessible from Settings → Import Transactions.
+- **CSV, JSON & XLSX transaction import**: Full import feature accessible from Settings → Import Transactions.
+  - XLSX: Supports Money Manager Excel exports (`01-01-2026_31-12-2026.xlsx`) with `Money Manager` sheet, duplicate `Account` column resolution, `LKR` and `Amount` column consistency validation, full date/time preservation, category emoji preservation, and file+row level idempotency.
   - CSV: RFC 4180 parser supporting quoted fields, multiline notes, escaped double quotes. Required columns: Date, Type, Amount. Optional: Time, Currency, Category, Title, Note.
   - JSON: Accepts bare transaction array or full app backup envelope (only `transactions` are imported).
   - LKR-only enforcement: rejects files with non-LKR currency column/field.
+  - Interactive Preview: preview dialog with full counts, sums, and category breakdown before import.
   - Duplicate detection via deterministic idempotency keys; duplicates skipped, never overwritten.
-  - Category matching by name (case-insensitive, partial); falls back to "Other" category.
+  - Category matching by name (case-insensitive, partial); provisions categories with emojis automatically.
   - Atomic SQLite transaction: all rows inserted in a single DB transaction; failure rolls back everything.
   - Import summary screen: imported count, duplicates skipped, per-row errors.
   - Never modifies budgets, reminders, categories, settings, or existing transactions.

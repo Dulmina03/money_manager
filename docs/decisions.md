@@ -169,7 +169,9 @@
 ## ADR-021: CSV & JSON Transaction Import with LKR-Only Enforcement
 
 **Decision:**
-- Implemented a standalone `ImportService` that parses CSV (RFC 4180) and JSON files, validates each row, and inserts all valid rows in a single atomic SQLite transaction via `_db.transaction()`.
+- Implemented a standalone `ImportService` that parses CSV (RFC 4180), JSON, and Excel (.xlsx) files, validates each row, and inserts all valid rows in a single atomic SQLite transaction via `_db.transaction()`.
+- Excel parser: reads `Money Manager` sheet, handles duplicate `Account` column headers safely using position/indices, checks consistency between `LKR` and `Amount` columns, parses Excel dates accurately into full local date-times, preserves category emojis (`🍜 Food`, `🚖 Transport`, `👬🏻 Social Life`), provisions missing categories, and constructs file-and-row-anchored idempotency keys to distinguish identical rows in the same file from re-imports.
+- Interactive Preview: added an `ImportPreview` step prior to committing data to give users full visibility into transaction counts, amounts, date range, and category breakdowns.
 - CSV parser handles quoted fields with embedded commas, newlines, and escaped double quotes. Required columns: `Date`, `Type`, `Amount`. Optional: `Time`, `Currency`, `Category`, `Title`, `Note`.
 - JSON parser accepts both a bare `List<transaction>` and the full app backup envelope (`{version, currency, transactions, ...}`). Only the `transactions` array is imported; categories, budgets, reminders, and settings are never modified.
 - LKR enforcement: If any CSV row's `Currency` column or the JSON envelope's `currency` key contains a non-LKR value, the entire import is rejected before writing any data. Missing/blank currency is treated as LKR.
