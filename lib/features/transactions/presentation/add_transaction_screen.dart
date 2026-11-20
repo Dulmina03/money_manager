@@ -16,10 +16,12 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
     super.key,
     this.transactionId,
     this.initialType = 'expense',
+    this.initialDate,
   });
 
   final int? transactionId;
   final String initialType;
+  final DateTime? initialDate;
 
   @override
   ConsumerState<AddTransactionScreen> createState() =>
@@ -33,7 +35,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   late int _typeIndex;
   Category? _category;
-  DateTime _occurredAt = DateTime.now();
+  late DateTime _occurredAt;
   bool _saving = false;
   bool _loadingExisting = false;
   String? _error;
@@ -45,6 +47,13 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   void initState() {
     super.initState();
     _typeIndex = widget.initialType == 'income' ? 1 : 0;
+    final now = DateTime.now();
+    if (widget.initialDate != null) {
+      final d = widget.initialDate!;
+      _occurredAt = DateTime(d.year, d.month, d.day, now.hour, now.minute);
+    } else {
+      _occurredAt = now;
+    }
     if (_isEditing) {
       _loadingExisting = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadExisting());

@@ -10,6 +10,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utilities/money.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../calendar/presentation/calendar_view.dart';
 import '../data/transaction_providers.dart';
 import '../domain/transaction_grouping.dart';
 
@@ -159,11 +160,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           ],
           Expanded(
             child: _viewIndex == 1
-                ? const EmptyState(
-                    title: 'Calendar coming next',
-                    message: 'Month markers and day totals will arrive in the calendar milestone. Your list already uses the same database.',
-                    icon: Icons.calendar_today_outlined,
-                  )
+                ? const CalendarView()
                 : asyncTx.when(
                     data: (items) {
                       final filtered = filterTransactions(

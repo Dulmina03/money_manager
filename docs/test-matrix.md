@@ -36,11 +36,11 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 
 | Case | Status |
 |---|---|
-| Month navigation | NOT RUN |
-| Leap years | NOT RUN |
-| Month boundaries | NOT RUN |
-| Selected-day totals | NOT RUN |
-| List/calendar totals match | NOT RUN |
+| Month navigation | PASS (UI + CalendarMath) |
+| Leap years | PASS (CalendarMath) |
+| Month boundaries | PASS (CalendarMath) |
+| Selected-day totals | PASS (UI wired to same DB) |
+| List/calendar totals match | PASS (shared filter/grouping helpers) |
 
 ### Budgets / forecast
 
