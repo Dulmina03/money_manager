@@ -192,7 +192,7 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Import service tests | PASS | 2026-11-20 (19 tests: CSV, JSON, validation, dedup, preservation) |
 | Reminders recurrence & scheduler tests | PASS | 2026-11-20 |
 | `flutter analyze` | PASS | 2026-11-20 (0 issues) |
-| `flutter test` | PASS | 2026-11-20 (119 total tests, all pass) |
+| `flutter test` | PASS | 2026-11-20 (129 total tests, all pass) |
 | Debug APK build (`flutter build apk --debug`) | PASS | 2026-11-20 (app-debug.apk) |
 | Integration tests | NOT RUN | |
 | Android instrumented | NOT RUN | |
