@@ -1,0 +1,17 @@
+# Android Release Signing Configuration Template
+# ------------------------------------------------
+# DO NOT COMMIT YOUR REAL KEYSTORE OR PASSWORDS TO GIT!
+#
+# To sign production release builds:
+# 1. Copy this file to: android/key.properties
+# 2. Fill in the values below pointing to your local keystore.
+# 3. Keep your keystore and key.properties safe and private.
+#
+# Instructions to generate a keystore with Java keytool:
+# keytool -genkey -v -keystore /path/to/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+storePassword=your_store_password_here
+keyPassword=your_key_password_here
+keyAlias=upload
+storeFile=/path/to/upload-keystore.jks
+

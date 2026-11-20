@@ -143,3 +143,15 @@
 
 **Why:**
 - Maintains exact monetary integrity, privacy-first local data sovereignty, and prevents data corruption or silent loss during import.
+
+## ADR-019: Android Release Packaging, Custom Launcher Icon, & ProGuard/R8 Rules
+
+**Decision:**
+- Generated dedicated branded launcher icons matching approved Purple & Mint tokens (`#7845EC` background with `#40DFB4` and `#DDD0F7` wallet emblem) across mdpi, hdpi, xhdpi, xxhdpi, and xxxhdpi densities.
+- Externalized release signing into `android/key.properties` (gitignored), with a checked-in template `android/key.properties.example` and fallback to debug signing if absent.
+- Maintained strict R8/ProGuard keep rules in `proguard-rules.pro` protecting native BroadcastReceivers (`ReminderAlarmReceiver`, `NotificationReplyReceiver`, `BootCompletedReceiver`, `MainActivity`), Drift reflection, and MethodChannel data transfer objects.
+- Retained essential runtime permissions (`POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `VIBRATE`) without adding unnecessary third-party permissions.
+
+**Why:**
+- Ensures release builds are optimized without stripping crucial background notification and alarm receivers, prevents exposing credentials to Git, and establishes clean visual brand identity on Android home screens.
+

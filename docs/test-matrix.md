@@ -118,6 +118,19 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | JSON restore atomicity & data protection | PASS (unit) | Single DB transaction rollback on failure |
 | Notification permission check & guidance | PASS (unit + UI) | Displays actual status for notifications and exact alarms |
 
+### Android Release Preparation (Milestone 15)
+
+| Case | Status | Notes |
+|---|---|---|
+| Branded Purple & Mint launcher icon | PASS | Generated mdpi, hdpi, xhdpi, xxhdpi, xxxhdpi |
+| Android permissions inspection | PASS | Only essential alarm, notification & boot permissions |
+| Release signing configuration | PASS | `android/key.properties.example` template; secure fallback |
+| ProGuard / R8 rules | PASS | BroadcastReceivers & MethodChannel objects protected |
+| Release APK compilation | PASS | `flutter build apk --release` compiled (64MB) |
+| Physical installation on A04s | REQUIRES PHYSICAL DEVICE | Pending device reconnection |
+
+
+
 | Overdue recurring alarm advance | PASS (unit) | Overdue daily, weekly, monthly advance to next valid future occurrence |
 | Expired one-time alarm safe drop | PASS (unit) | Past one-time reminders return null, preventing phantom firing |
 | Multi-reminder concurrency & isolation | PASS (unit) | Multiple simultaneous alarms maintain isolated arguments and cancellation |
