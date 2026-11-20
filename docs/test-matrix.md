@@ -50,7 +50,7 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Budget exceeded | NOT RUN |
 | Empty budget | NOT RUN |
 | Category-specific budgets | NOT RUN |
-| Month-end forecast math | NOT RUN |
+| Month-end forecast math | PASS |
 
 ### Reminders
 
