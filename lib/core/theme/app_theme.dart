@@ -112,13 +112,43 @@ abstract final class AppTheme {
         space: 1,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.lavender.withValues(alpha: 0.45),
-        selectedColor: AppColors.primary,
-        labelStyle: AppTypography.textTheme.labelMedium!,
+        backgroundColor: AppColors.card,
+        selectedColor: AppColors.lavender,
+        disabledColor: AppColors.border,
+        labelStyle: AppTypography.textTheme.labelMedium!.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        secondaryLabelStyle: AppTypography.textTheme.labelMedium!.copyWith(
+          color: AppColors.primary,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.chipRadius),
+          side: const BorderSide(color: AppColors.border),
         ),
-        side: BorderSide.none,
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return AppColors.primary;
+            }
+            return AppColors.card;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return AppColors.onPrimary;
+            }
+            return AppColors.textPrimary;
+          }),
+          side: WidgetStateProperty.all(
+            const BorderSide(color: AppColors.border),
+          ),
+          shape: WidgetStateProperty.all(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+            ),
+          ),
+        ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -129,7 +159,13 @@ abstract final class AppTheme {
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return AppColors.primary;
+            return AppColors.mint;
+          }
+          return AppColors.border;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return AppColors.mint;
           }
           return AppColors.border;
         }),

@@ -145,15 +145,14 @@ class _CalendarViewState extends ConsumerState<CalendarView> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: selected
-                            ? AppColors.primary.withValues(alpha: 0.12)
+                            ? AppColors.lavender.withValues(alpha: 0.65)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: selected
                               ? AppColors.primary
-                              : (isToday
-                                    ? AppColors.lavender
-                                    : Colors.transparent),
+                              : (isToday ? AppColors.mint : Colors.transparent),
+                          width: selected || isToday ? 1.5 : 1.0,
                         ),
                       ),
                       child: Column(
@@ -167,16 +166,20 @@ class _CalendarViewState extends ConsumerState<CalendarView> {
                                   : FontWeight.w500,
                               color: selected
                                   ? AppColors.primary
-                                  : AppColors.textPrimary,
+                                  : (isToday
+                                        ? const Color(0xFF0D9488)
+                                        : AppColors.textPrimary),
                             ),
                           ),
                           const SizedBox(height: 4),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              if (hasExpense && hasIncome)
-                                const _Dot(color: AppColors.warning)
-                              else if (hasExpense)
+                              if (hasExpense && hasIncome) ...[
+                                const _Dot(color: AppColors.expense),
+                                const SizedBox(width: 3),
+                                const _Dot(color: AppColors.mint),
+                              ] else if (hasExpense)
                                 const _Dot(color: AppColors.expense)
                               else if (hasIncome)
                                 const _Dot(color: AppColors.mint),

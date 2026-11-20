@@ -282,16 +282,38 @@ class _SummaryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isIncome = color == AppColors.mint;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: Theme.of(context).textTheme.labelMedium),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(label, style: Theme.of(context).textTheme.labelMedium),
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.18),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  isIncome
+                      ? Icons.arrow_downward_rounded
+                      : Icons.arrow_upward_rounded,
+                  size: 14,
+                  color: isIncome ? const Color(0xFF0D9488) : AppColors.expense,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             value,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(color: color),
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: isIncome ? const Color(0xFF0D9488) : AppColors.expense,
+            ),
           ),
         ],
       ),
@@ -314,6 +336,15 @@ class _QuickAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMint = color == AppColors.mint;
+    final isLavender = color == AppColors.lavender;
+    final bgColor = isMint
+        ? AppColors.mint.withValues(alpha: 0.22)
+        : isLavender
+        ? AppColors.lavender.withValues(alpha: 0.6)
+        : AppColors.lavender.withValues(alpha: 0.35);
+    final iconColor = isMint ? const Color(0xFF0D9488) : AppColors.primary;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
@@ -324,16 +355,8 @@ class _QuickAction extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: BoxDecoration(
-                color: color.withValues(
-                  alpha: color == AppColors.lavender ? 0.7 : 0.18,
-                ),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                icon,
-                color: color == AppColors.lavender ? AppColors.primary : color,
-              ),
+              decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
+              child: Icon(icon, color: iconColor),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(label, style: Theme.of(context).textTheme.labelMedium),
