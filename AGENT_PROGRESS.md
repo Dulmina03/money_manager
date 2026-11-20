@@ -66,7 +66,7 @@ Last updated: 2026-11-20
 |---|---|---|
 | `dart format` | PASS | Clean, 0 changes |
 | `flutter analyze` | PASS | 0 issues |
-| `flutter test` | PASS | 119 tests passed (19 new import tests) |
+| `flutter test` | PASS | 129 tests passed (including XLSX, CSV, JSON, and preservation tests) |
 | `flutter build apk --debug` | PASS | Debug APK generated |
 
 ## External blockers

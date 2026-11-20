@@ -395,9 +395,8 @@ class ImportService {
     final note = cellAt(col.noteIdx);
     final desc = cellAt(col.descriptionIdx);
     final subcat = cellAt(col.subcategoryIdx);
-    final account = cellAt(col.accountIdx);
 
-    // Compose title and note cleanly
+    // Compose title and note cleanly without putting source account into notes
     String title = '';
     if (desc.isNotEmpty) {
       title = desc;
@@ -408,17 +407,18 @@ class ImportService {
     }
 
     final noteParts = <String>[];
-    if (note.isNotEmpty) {
+    if (note.isNotEmpty && note != title) {
+      noteParts.add(note);
+    } else if (note.isNotEmpty && title != note) {
       noteParts.add(note);
     }
     if (subcat.isNotEmpty && subcat != title) {
       noteParts.add('Subcategory: $subcat');
     }
-    if (account.isNotEmpty && account != 'Cash') {
-      noteParts.add('Account: $account');
-    }
 
-    final finalNote = noteParts.isNotEmpty ? noteParts.join(' • ') : null;
+    final finalNote = noteParts.isNotEmpty
+        ? noteParts.join(' • ')
+        : (note.isNotEmpty ? note : null);
 
     // Idempotency key distinguishes rows within file (lineNo) and file identity
     final key = 'xlsx:$fileHash:$lineNo';
