@@ -9,4 +9,5 @@ abstract final class AppRoutes {
   static const String reminders = '/reminders';
   static const String budgets = '/budgets';
   static const String settings = '/settings';
+  static const String import = '/import';
 }

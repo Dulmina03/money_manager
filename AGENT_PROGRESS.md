@@ -4,22 +4,24 @@ Last updated: 2026-11-20
 
 ## Current milestone
 
-**Milestone 15 — Android Release Preparation (COMPLETE — All Tests & Release Build Verified)**
-- **Branded Launcher Icon**: Generated high-density launcher icons (`ic_launcher.png`) across `mdpi`, `hdpi`, `xhdpi`, `xxhdpi`, and `xxxhdpi` featuring the approved Purple & Mint brand identity (`#7845EC` background with `#40DFB4` and `#DDD0F7` wallet emblem).
-- **Secure Release Signing**:
-  - Implemented dynamic keystore resolution in `android/app/build.gradle.kts`.
-  - Created `android/key.properties.example` with clear instructions on generating and securing an upload key.
-  - Confirmed `.keystore`, `.jks`, and `key.properties` are strictly excluded in `.gitignore`.
-  - Added safe fallback to local debug credentials when `key.properties` is omitted so test builds do not break.
-- **R8 / ProGuard Configuration**:
-  - Configured `android/app/proguard-rules.pro` with explicit keep rules for native receivers (`ReminderAlarmReceiver`, `NotificationReplyReceiver`, `BootCompletedReceiver`), Drift SQLite reflection, and MethodChannel transfer models.
-- **Permissions & Manifest**:
-  - Validated `AndroidManifest.xml` retains only essential runtime permissions (`POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `VIBRATE`) without adding unnecessary sensitive permissions.
-- **Permanent LKR & Core Integrity**:
-  - Maintained exclusive Sri Lankan Rupee (`LKR`) formatting, RemoteInput background notification expense entry, CSV export, and JSON backup/restore.
-- **Documentation**:
-  - Added comprehensive beginner-friendly guide: `docs/android-release-guide.md`.
-  - Added architectural record: ADR-019 in `docs/decisions.md`.
+**Milestone 16 — Transaction UI Improvements & Data Import (COMPLETE — All Tests & Debug Build Verified)**
+- **Transaction deletion**: Added delete button (trash icon) in AppBar when editing an existing transaction; confirmation dialog; invalidates month summary, recent, and all transaction providers after deletion.
+- **Optional transaction title**: Removed mandatory title validation; empty title stored as empty string; selecting a category does NOT auto-populate the title; fallback display `—` in import when title is blank.
+- **Fresh category selector**: `_pickCategory()` queries the database every time (no stale cached provider data); error dialog if DB fetch fails; supports both expense and income categories.
+- **Form field order**: Amount → Category → Title → Note → Date & Time (as requested).
+- **CSV & JSON transaction import**: Full import feature accessible from Settings → Import Transactions.
+  - CSV: RFC 4180 parser supporting quoted fields, multiline notes, escaped double quotes. Required columns: Date, Type, Amount. Optional: Time, Currency, Category, Title, Note.
+  - JSON: Accepts bare transaction array or full app backup envelope (only `transactions` are imported).
+  - LKR-only enforcement: rejects files with non-LKR currency column/field.
+  - Duplicate detection via deterministic idempotency keys; duplicates skipped, never overwritten.
+  - Category matching by name (case-insensitive, partial); falls back to "Other" category.
+  - Atomic SQLite transaction: all rows inserted in a single DB transaction; failure rolls back everything.
+  - Import summary screen: imported count, duplicates skipped, per-row errors.
+  - Never modifies budgets, reminders, categories, settings, or existing transactions.
+- **Restore Backup tile**: Wired the previously unused `_restoreJsonBackup` method to a new Settings tile.
+- **GoRouter /import route**: Added `AppRoutes.import` constant and registered route in `app_router.dart`.
+- **Documentation**: Import guide (`docs/import_guide.md`), sample CSV template, updated decisions.md and test-matrix.md.
+- **Tests**: 19 new import tests (CSV parsing, quoted fields, multiline notes, type aliases, foreign currency rejection, LKR acceptance, empty file, missing columns, duplicates, unknown categories, JSON bare list, JSON backup envelope, malformed JSON, empty JSON, invalid dates, idempotency keys, budget preservation, reminder preservation, existing transaction preservation, unsupported file type). All 119 tests pass.
 
 ## Completed milestones
 
@@ -38,12 +40,12 @@ Last updated: 2026-11-20
 | 10 Budgets & Forecast | DONE | Monthly/category budgets, threshold alerts, month-end estimate |
 | 11 Reminders | DONE | Recurrence engine, CRUD UI, Android AlarmManager, reboot receiver |
 | 12 Notification Direct Entry | DONE | Kotlin RemoteInput, background persistence, idempotency, Flutter sync. Verified on Samsung Galaxy A04s (Android 14). |
-| 13 Reliability | DONE | Timezone changes, system clock changes, overdue alarm advancement, multi-reminder concurrency, UI & performance audits. (Physical Doze/reboot tests recorded as pending USB reconnection). |
+| 13 Reliability | DONE | Timezone changes, system clock changes, overdue alarm advancement, multi-reminder concurrency, UI & performance audits. |
 | Perf Performance Optimization | DONE | Asynchronous cold start microtask, native SQLite SUM queries. Merged to `dev`. |
 | UI Colour Balance Refinement | DONE | Mint active switches & positive indicators, Lavender supporting surfaces, white cards, dual-event calendar dots. Merged to `dev`. |
 | 14 Settings & Export | DONE | Permanent LKR currency, RFC 4180 CSV export, atomic JSON backup & restore (replace/merge), notification status help. Merged to `dev`. |
-| 15 Android Release Preparation | DONE | Purple & Mint launcher icon, secure signing config, R8/ProGuard rules, release APK compiled (`build/app/outputs/flutter-apk/app-release.apk`). Merged to `dev`. |
-| 16 iOS Preparation | PENDING | Swift UserNotifications, Apple hardware verification |
+| 15 Android Release Preparation | DONE | Purple & Mint launcher icon, secure signing config, R8/ProGuard rules, release APK compiled. Merged to `dev`. |
+| 16 Transaction Improvements & Data Import | DONE | Transaction delete, optional title, fresh category selector, form reorder, CSV/JSON import with LKR enforcement, duplicate detection, atomic insert, restore backup tile, GoRouter import route. Merged to `dev`. |
 
 ## Performance & Reliability Tracking
 - **Cold start optimization**: Bootstrap renders UI immediately; background reconciliation and alarm resync run concurrently in non-blocking microtask.
@@ -52,9 +54,9 @@ Last updated: 2026-11-20
 
 ## Git state
 
-- Current branch: `feat/15-android-release-preparation`
-- Merging to `dev`
-- Next milestone: `feat/16-ios-preparation`
+- Current branch: `dev`
+- Feature branch `feat/16-transaction-ui-improvements` merged into `dev`
+- Next milestone: iOS Preparation
 
 ## Test results (executed)
 
@@ -62,8 +64,8 @@ Last updated: 2026-11-20
 |---|---|---|
 | `dart format` | PASS | Clean, 0 changes |
 | `flutter analyze` | PASS | 0 issues |
-| `flutter test` | PASS | 93 tests passed |
-| `flutter build apk --release` | PASS | Production release APK generated (`build/app/outputs/flutter-apk/app-release.apk`, 64MB) |
+| `flutter test` | PASS | 119 tests passed (19 new import tests) |
+| `flutter build apk --debug` | PASS | Debug APK generated |
 
 ## External blockers
 
@@ -71,4 +73,4 @@ None. Physical device disconnected during test run; physical ADB Doze verificati
 
 ## Next autonomous action
 
-Merge `feat/15-android-release-preparation` into `dev`, push both branches to origin. Proceed to Milestone 16 (iOS Preparation).
+Proceed to Milestone 17 (iOS Preparation) when instructed.

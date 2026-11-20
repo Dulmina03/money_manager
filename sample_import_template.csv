@@ -1,0 +1,8 @@
+Transaction ID,Date,Time,Type,Amount,Currency,Category,Title,Note,Source
+,2025-01-15,08:30:00,expense,1500.00,LKR,Food & Dining,Breakfast at cafe,Morning coffee and croissant,manual
+,2025-01-15,13:00:00,expense,850.00,LKR,Transport,Bus fare,,manual
+,2025-01-16,09:00:00,income,150000.00,LKR,Salary,January salary,Monthly salary payment,manual
+,2025-01-20,19:30:00,expense,3500.00,LKR,Shopping,New notebook,,manual
+,2025-01-25,,,expense,2200.50,LKR,Groceries,Weekly groceries,,manual
+,2025-01-28,,,income,25000.00,LKR,Freelance,Website project payment,,manual
+
