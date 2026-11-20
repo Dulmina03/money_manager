@@ -46,10 +46,10 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 
 | Case | Status |
 |---|---|
-| Budget progress | NOT RUN |
-| Budget exceeded | NOT RUN |
-| Empty budget | NOT RUN |
-| Category-specific budgets | NOT RUN |
+| Budget progress | PASS |
+| Budget exceeded | PASS |
+| Empty budget | PASS |
+| Category-specific budgets | PASS (repository + UI) |
 | Month-end forecast math | PASS |
 
 ### Reminders
