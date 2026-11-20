@@ -8,8 +8,10 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utilities/money.dart';
+import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../data/transaction_providers.dart';
+import '../domain/transaction_grouping.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
@@ -21,6 +23,47 @@ class TransactionsScreen extends ConsumerStatefulWidget {
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   int _viewIndex = 0;
   int _filterIndex = 0;
+  final _searchController = TextEditingController();
+  late DateTime _month;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _month = DateTime(now.year, now.month);
+    _searchController.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  String? get _typeFilter {
+    if (_filterIndex == 1) return 'expense';
+    if (_filterIndex == 2) return 'income';
+    return null;
+  }
+
+  void _shiftMonth(int delta) {
+    setState(() {
+      _month = DateTime(_month.year, _month.month + delta);
+    });
+  }
+
+  String _dayLabel(DateTime day) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    if (day == today) {
+      return 'Today, ${DateFormat('MMM d, yyyy').format(day)}';
+    }
+    if (day == yesterday) {
+      return 'Yesterday, ${DateFormat('MMM d, yyyy').format(day)}';
+    }
+    return DateFormat('EEE, MMM d, yyyy').format(day);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,30 +95,68 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Wrap(
-              spacing: AppSpacing.sm,
-              children: [
-                ChoiceChip(
-                  label: const Text('All'),
-                  selected: _filterIndex == 0,
-                  onSelected: (_) => setState(() => _filterIndex = 0),
+          if (_viewIndex == 0) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: TextField(
+                controller: _searchController,
+                decoration: const InputDecoration(
+                  hintText: 'Search by title',
+                  prefixIcon: Icon(Icons.search),
                 ),
-                ChoiceChip(
-                  label: const Text('Expense'),
-                  selected: _filterIndex == 1,
-                  onSelected: (_) => setState(() => _filterIndex = 1),
-                ),
-                ChoiceChip(
-                  label: const Text('Income'),
-                  selected: _filterIndex == 2,
-                  onSelected: (_) => setState(() => _filterIndex = 2),
-                ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.md),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => _shiftMonth(-1),
+                    icon: const Icon(Icons.chevron_left),
+                    tooltip: 'Previous month',
+                  ),
+                  Expanded(
+                    child: Text(
+                      DateFormat('MMMM yyyy').format(_month),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => _shiftMonth(1),
+                    icon: const Icon(Icons.chevron_right),
+                    tooltip: 'Next month',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  ChoiceChip(
+                    label: const Text('All'),
+                    selected: _filterIndex == 0,
+                    onSelected: (_) => setState(() => _filterIndex = 0),
+                  ),
+                  ChoiceChip(
+                    label: const Text('Expense'),
+                    selected: _filterIndex == 1,
+                    onSelected: (_) => setState(() => _filterIndex = 1),
+                  ),
+                  ChoiceChip(
+                    label: const Text('Income'),
+                    selected: _filterIndex == 2,
+                    onSelected: (_) => setState(() => _filterIndex = 2),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           Expanded(
             child: _viewIndex == 1
                 ? const EmptyState(
@@ -85,34 +166,101 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   )
                 : asyncTx.when(
                     data: (items) {
-                      final filtered = items.where((tx) {
-                        if (_filterIndex == 1) return tx.type == 'expense';
-                        if (_filterIndex == 2) return tx.type == 'income';
-                        return true;
-                      }).toList();
+                      final filtered = filterTransactions(
+                        transactions: items,
+                        type: _typeFilter,
+                        titleQuery: _searchController.text,
+                        year: _month.year,
+                        month: _month.month,
+                      );
+                      final expense = sumByType(filtered, 'expense');
+                      final income = sumByType(filtered, 'income');
+                      final groups = groupTransactionsByDay(filtered);
 
                       if (filtered.isEmpty) {
                         return const EmptyState(
-                          title: 'No transactions yet',
-                          message: 'Tap + to add your first expense or income.',
+                          title: 'No matching transactions',
+                          message: 'Try another month, filter, or search term — or tap + to add one.',
                           icon: Icons.receipt_long_outlined,
                         );
                       }
 
-                      return ListView.separated(
+                      return ListView(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.lg,
                           0,
                           AppSpacing.lg,
                           AppSpacing.xxxl,
                         ),
-                        itemCount: filtered.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppSpacing.sm),
-                        itemBuilder: (context, index) {
-                          final tx = filtered[index];
-                          return _TransactionTile(transaction: tx);
-                        },
+                        children: [
+                          AppCard(
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: _MonthStat(
+                                    label: 'Income',
+                                    value: income.format(),
+                                    color: AppColors.mint,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: _MonthStat(
+                                    label: 'Expenses',
+                                    value: expense.format(),
+                                    color: AppColors.expense,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: _MonthStat(
+                                    label: 'Net',
+                                    value: Money.fromMinorUnits(
+                                      income.minorUnits - expense.minorUnits,
+                                    ).format(),
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          for (final group in groups) ...[
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.sm,
+                                top: AppSpacing.sm,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      _dayLabel(group.day),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall,
+                                    ),
+                                  ),
+                                  Text(
+                                    group.expenseTotal.isZero
+                                        ? group.incomeTotal.format()
+                                        : '-${group.expenseTotal.format()}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium
+                                        ?.copyWith(
+                                          color: group.expenseTotal.isZero
+                                              ? AppColors.mint
+                                              : AppColors.expense,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            for (final tx in group.transactions) ...[
+                              _TransactionTile(transaction: tx),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
+                          ],
+                        ],
                       );
                     },
                     loading: () =>
@@ -129,6 +277,33 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }
 }
 
+class _MonthStat extends StatelessWidget {
+  const _MonthStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(label, style: Theme.of(context).textTheme.labelMedium),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          value,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+}
+
 class _TransactionTile extends ConsumerWidget {
   const _TransactionTile({required this.transaction});
 
@@ -138,8 +313,7 @@ class _TransactionTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isExpense = transaction.type == 'expense';
     final amount = Money.fromMinorUnits(transaction.amountMinor);
-    final when = DateFormat('MMM d • h:mm a')
-        .format(transaction.occurredAt.toLocal());
+    final when = DateFormat('h:mm a').format(transaction.occurredAt.toLocal());
 
     return Dismissible(
       key: ValueKey(transaction.id),

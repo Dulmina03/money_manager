@@ -2,8 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_manager/app/app.dart';
 import 'package:money_manager/core/constants/app_constants.dart';
-import 'package:money_manager/core/database/app_database.dart'
-    show Transaction;
+import 'package:money_manager/core/database/app_database.dart' show Transaction;
 import 'package:money_manager/core/utilities/money.dart';
 import 'package:money_manager/features/transactions/data/transaction_providers.dart';
 
@@ -14,10 +13,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          monthSummaryProvider((
-            year: now.year,
-            month: now.month,
-          )).overrideWith(
+          monthSummaryProvider((year: now.year, month: now.month)).overrideWith(
             (ref) async => MonthSummary(
               income: Money.fromMinorUnits(0),
               expense: Money.fromMinorUnits(0),
