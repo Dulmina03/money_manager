@@ -116,9 +116,7 @@ class _ReminderTile extends ConsumerWidget {
           Switch(
             value: reminder.isEnabled,
             onChanged: (value) {
-              ref
-                  .read(reminderRepositoryProvider)
-                  .setEnabled(reminder.id, value);
+              ref.read(reminderActionsProvider).setEnabled(reminder.id, value);
             },
           ),
         ],

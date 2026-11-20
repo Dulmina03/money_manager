@@ -179,7 +179,7 @@ class _EditReminderScreenState extends ConsumerState<EditReminderScreen> {
       setState(() => _error = 'Invalid recurrence configuration.');
       return;
     }
-    final repo = ref.read(reminderRepositoryProvider);
+    final actions = ref.read(reminderActionsProvider);
     final oneTime = _type == RecurrenceType.oneTime
         ? DateTime(
             _oneTimeAt.year,
@@ -190,8 +190,13 @@ class _EditReminderScreenState extends ConsumerState<EditReminderScreen> {
           )
         : null;
 
+    // Ask for notification permission when saving a reminder (non-blocking).
+    await ref
+        .read(reminderPermissionServiceProvider)
+        .requestNotificationPermission();
+
     if (_isEditing) {
-      await repo.update(
+      await actions.update(
         id: widget.reminderId!,
         title: _titleController.text,
         message: _messageController.text,
@@ -203,7 +208,7 @@ class _EditReminderScreenState extends ConsumerState<EditReminderScreen> {
         isEnabled: true,
       );
     } else {
-      await repo.create(
+      await actions.create(
         title: _titleController.text,
         message: _messageController.text,
         categoryId: _category!.id,
@@ -256,7 +261,7 @@ class _EditReminderScreenState extends ConsumerState<EditReminderScreen> {
               tooltip: 'Delete',
               onPressed: () async {
                 await ref
-                    .read(reminderRepositoryProvider)
+                    .read(reminderActionsProvider)
                     .delete(widget.reminderId!);
                 if (!context.mounted) return;
                 Navigator.of(context).pop();

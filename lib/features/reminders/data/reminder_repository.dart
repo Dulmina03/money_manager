@@ -193,4 +193,27 @@ class ReminderRepository {
   Future<void> delete(int id) async {
     await (_db.delete(_db.reminders)..where((t) => t.id.equals(id))).go();
   }
+
+  Future<void> updateNextScheduledAt(int id, DateTime? next) async {
+    await (_db.update(_db.reminders)..where((t) => t.id.equals(id))).write(
+      RemindersCompanion(
+        nextScheduledAt: Value(next?.toUtc()),
+        updatedAt: Value(DateTime.now().toUtc()),
+      ),
+    );
+  }
+
+  Future<void> markTriggered({
+    required int id,
+    required DateTime triggeredAt,
+    DateTime? nextScheduledAt,
+  }) async {
+    await (_db.update(_db.reminders)..where((t) => t.id.equals(id))).write(
+      RemindersCompanion(
+        lastTriggeredAt: Value(triggeredAt.toUtc()),
+        nextScheduledAt: Value(nextScheduledAt?.toUtc()),
+        updatedAt: Value(DateTime.now().toUtc()),
+      ),
+    );
+  }
 }
