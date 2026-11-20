@@ -4,40 +4,35 @@ Last updated: 2026-11-20
 
 ## Current milestone
 
-**Milestone 06 — Transaction list** (next after M05 merge)
+**Milestone 07 — Calendar** (next after M06 merge)
 
 ## Completed milestones
 
 | Milestone | Status | Notes |
 |---|---|---|
-| 00 Environment inspection | DONE | |
-| 01 Project initialization | DONE | |
-| 02 Design system | DONE | |
-| 03 Database | DONE | |
-| 04 Categories | DONE | |
-| 05 Transaction entry | DONE | Create/edit/delete, validation, live dashboard totals |
-| 06–16 | PENDING | See docs/ROADMAP.md |
+| 00–04 | DONE | Environment, bootstrap, design, DB, categories |
+| 05 Transaction entry | DONE | Create/edit/delete + live dashboard |
+| 06 Transaction list | DONE | Search, month nav, filters, day grouping, monthly totals |
+| 07–16 | PENDING | Calendar next |
 
 ## Git state
 
-- Branch: `feat/05-expense-entry` → merge into `dev`
-- Previous: `dev` at `bb6cdc6`
+- Branch: `feat/06-transactions` → merge into `dev`
 
 ## Test results
 
 | Check | Result |
 |---|---|
 | `flutter analyze` | PASS |
-| `flutter test` | PASS (14 tests) |
-| Debug APK | PASS (earlier) |
-| Emulator UI | BLOCKED — disk space (~6.3 GB free; AVD needs more) |
+| `flutter test` | PASS (16 tests) |
+| Emulator UI | BLOCKED — low disk space (~6.3 GB free) |
 
 ## External blockers
 
-1. **Emulator disk space** — free more space under `/` (or use a real phone) to run the app on an emulator.
-2. Physical phone needed later for Milestone 12 notification reply gate.
+1. Free disk space (or use a phone) to run the Android emulator.
+2. Physical phone later for Milestone 12 notification reply gate.
 
 ## Next autonomous action
 
-1. Merge/push Milestone 05.
-2. Implement Milestone 06 (search, richer list grouping, monthly totals).
+1. Merge/push Milestone 06.
+2. Implement calendar view (Milestone 07).
