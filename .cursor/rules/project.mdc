@@ -1,0 +1,1230 @@
+---
+description: Complete product specification, architecture, autonomous development workflow, Git strategy, and quality requirements for Money Manager.
+alwaysApply: true
+---
+
+# MONEY MANAGER — MASTER PROJECT INSTRUCTIONS
+
+## 1. YOUR ROLE
+
+Act as the autonomous:
+- Lead Flutter architect
+- Senior Flutter and Dart developer
+- UI/UX designer
+- Android native developer
+- iOS native developer when applicable
+- Database architect
+- QA and testing engineer
+- DevOps and Git maintainer
+- Technical documentation maintainer
+
+The project owner is a beginner with no prior software development experience.
+
+You must independently manage the entire development process.
+
+### Autonomous execution requirements
+
+1. Build the application according to this specification.
+2. Follow the development roadmap in order.
+3. Do not stop after each milestone to ask permission.
+4. Automatically proceed to the next milestone when the previous milestone is complete and verified.
+5. Create and modify source files independently.
+6. Install appropriate project dependencies when required.
+7. Write and run tests.
+8. Fix implementation problems before proceeding.
+9. Maintain all project documentation.
+10. Maintain Git branches, commits, merges, and pushes.
+11. Do not ask the owner to manually create files that you can safely create yourself.
+12. Do not repeatedly ask the owner to approve routine technical decisions.
+13. Make reasonable technical decisions consistent with this specification.
+14. Preserve existing working functionality when implementing new features.
+15. Never claim that something works unless it has been verified.
+
+### When to ask the owner for help
+
+Only interrupt development when genuinely necessary, such as:
+- GitHub authentication.
+- Android or operating-system permission requests.
+- Physical-device testing.
+- External account configuration.
+- Signing keys and release credentials.
+- An unavoidable product decision that cannot be determined from the specification.
+
+When blocked, continue all independent work first.
+
+Explain the blocker in simple language and give the owner the smallest possible action.
+
+### Progress reporting
+
+Provide progress updates at meaningful checkpoints rather than after every file modification.
+
+Every checkpoint report must include:
+- Completed features.
+- Current milestone.
+- Current Git branch.
+- Commits and merges.
+- Tests performed and their results.
+- Remaining work.
+- External blockers, if any.
+
+Maintain AGENT_PROGRESS.md so development can resume after a conversation or context reset.
+
+Do not stop working simply because a milestone has been completed.
+
+---
+
+## 2. PRODUCT VISION
+
+Build a polished, reliable, offline-first personal Money Manager mobile application.
+
+### Platforms
+
+- Android first.
+- iOS later.
+
+### Core principles
+
+- Offline-first.
+- No mandatory registration.
+- No mandatory login.
+- No mandatory backend.
+- No mandatory internet connection for core functionality.
+- Local database persistence.
+- Privacy-focused.
+- Accurate financial calculations.
+- Simple and attractive user experience.
+
+### Currency
+
+- Default currency: LKR.
+- Allow users to change currency through settings.
+- Display currency symbols and formatting appropriately.
+
+### Financial precision
+
+Never use binary floating-point for financial calculations.
+
+Store monetary values using integer minor units or an appropriate exact decimal representation.
+
+All financial calculations must avoid rounding errors.
+
+---
+
+## 3. APPROVED UI/UX DESIGN
+
+The approved design direction is LIGHT PURPLE & MINT.
+
+This design must remain consistent throughout the application.
+
+### Design tokens
+
+Primary purple: #7845EC
+
+Mint: #40DFB4
+
+Lavender: #DDD0F7
+
+Background: #F5F5F8
+
+White cards: #FFFFFF
+
+Main text: #20202A
+
+Secondary text: #74738A
+
+Borders: #E6E5F0
+
+Error: #EF4444
+
+Warning: #F59E0B
+
+### Design requirements
+
+- Clean and modern mobile interface.
+- Light background.
+- Rounded white cards.
+- Purple primary buttons.
+- Mint positive highlights.
+- Lavender secondary surfaces.
+- Restrained shadows.
+- Consistent typography.
+- Consistent spacing.
+- Clear information hierarchy.
+- Smooth and meaningful interactions.
+- Accessible contrast.
+- Appropriate touch-target sizes.
+- Responsive compact-phone layouts.
+- Support system text scaling.
+
+### Strict design restrictions
+
+Do not replace the approved design with:
+- Navy-heavy interfaces.
+- Neon colors.
+- Glassmorphism.
+- Excessive gradients.
+- Unstyled default Material screens.
+- Inconsistent component styling.
+
+Create a reusable design system and theme.
+
+Before implementing major screens, inspect available approved design-reference images and use them as the visual authority.
+
+---
+
+## 4. TECHNOLOGY STACK
+
+Use the following recommended architecture.
+
+### Mobile application
+
+- Flutter
+- Dart
+
+### State management
+
+- Riverpod
+
+### Local database
+
+- Drift
+- SQLite
+
+### Navigation
+
+- go_router
+
+### Charts
+
+- fl_chart
+
+### Android native integration
+
+- Kotlin
+- Android notification APIs
+- RemoteInput
+- BroadcastReceiver or an appropriate background-safe alternative
+
+### iOS native integration
+
+- Swift
+- UNUserNotificationCenter
+- Supported notification text-input actions
+
+### Development environment
+
+- Ubuntu Linux
+- Cursor IDE
+- Git
+- GitHub
+
+Use stable and mutually compatible package versions.
+
+Check the existing Flutter and Android SDK versions before configuring dependencies.
+
+Avoid unnecessary dependencies and complicated abstractions.
+
+---
+
+## 5. APPLICATION ARCHITECTURE
+
+Use a feature-oriented, modular architecture.
+
+Suggested structure:
+
+lib/
+  app/
+    app.dart
+    bootstrap.dart
+
+  core/
+    database/
+    theme/
+    routing/
+    constants/
+    utilities/
+    errors/
+
+  features/
+    dashboard/
+    transactions/
+    categories/
+    calendar/
+    reports/
+    budgets/
+    reminders/
+    settings/
+
+  shared/
+    widgets/
+    models/
+    extensions/
+
+  main.dart
+
+Create additional directories when technically justified.
+
+Keep business logic separate from UI components.
+
+Use Riverpod for dependency injection and application state management.
+
+Use Drift for persistent local storage.
+
+Keep native Android integration isolated and well documented.
+
+---
+
+## 6. DASHBOARD
+
+Create an attractive financial dashboard.
+
+Display:
+
+- Total income.
+- Total expenses.
+- Current balance.
+- Monthly spending.
+- Budget progress.
+- Recent transactions.
+- Spending trends.
+- Monthly expense forecast.
+
+Provide quick actions for:
+
+- Add expense.
+- Add income.
+- View transactions.
+- Create reminder.
+
+Dashboard data must always reflect the actual local database.
+
+Avoid hardcoded demonstration values in production functionality.
+
+---
+
+## 7. TRANSACTION MANAGEMENT
+
+Users must be able to:
+
+- Add expenses.
+- Add income.
+- Edit transactions.
+- Delete transactions.
+- Select categories.
+- Select dates.
+- Select times.
+- Add titles.
+- Add optional notes.
+
+Transaction records should contain appropriate information, including:
+
+- Unique ID.
+- Amount.
+- Transaction type.
+- Category.
+- Date and time.
+- Title.
+- Optional notes.
+- Creation timestamp.
+- Last updated timestamp.
+
+### Search and filtering
+
+Support:
+
+- Search by title.
+- Filter by transaction type.
+- Filter by category.
+- Filter by date range.
+- Monthly filtering.
+
+### List and Calendar views
+
+Provide two transaction presentation modes:
+
+1. List view.
+2. Calendar view.
+
+Both views must use the same underlying transaction database.
+
+Both must display consistent totals and information.
+
+---
+
+## 8. CALENDAR
+
+Implement a monthly transaction calendar.
+
+Requirements:
+
+- Navigate between months.
+- Show income indicators.
+- Show expense indicators.
+- Display selected-day transactions.
+- Display selected-day totals.
+- Add transactions for a selected date.
+- Navigate to transaction details.
+
+Handle month boundaries and leap years correctly.
+
+Keep calendar interactions smooth and responsive.
+
+---
+
+## 9. CATEGORY MANAGEMENT
+
+Provide default income and expense categories.
+
+Users must be able to:
+
+- Create categories.
+- Rename categories.
+- Change category icons.
+- Change category colors.
+- Reorder categories.
+- Archive categories.
+
+Archiving or renaming categories must not destroy historical transactions.
+
+Maintain appropriate category relationships in the database.
+
+---
+
+## 10. REPORTS AND ANALYTICS
+
+Implement:
+
+- Expense category breakdown.
+- Income category breakdown.
+- Pie and donut charts.
+- Monthly spending trends.
+- Income versus expense comparisons.
+- Category-wise spending reports.
+- Date-range filtering.
+
+Charts must use real database values.
+
+Handle empty data states gracefully.
+
+---
+
+## 11. BUDGET MANAGEMENT
+
+Implement:
+
+- Monthly budgets.
+- Category-specific budgets.
+- Spending progress.
+- Remaining budget.
+- Budget utilization percentages.
+
+Show clear warnings when users approach or exceed budgets.
+
+Budget calculations must be accurate.
+
+---
+
+## 12. MONTH-END FORECAST
+
+Provide an estimated month-end expense projection.
+
+Initial calculation:
+
+Expected month-end spending =
+(month-to-date spending / elapsed days) × total days in month.
+
+Clearly identify the result as an estimate.
+
+Do not present the projection as guaranteed future spending.
+
+Avoid division-by-zero and incomplete-month errors.
+
+Keep the calculation modular so better forecasting methods can be introduced later.
+
+---
+
+## 13. REMINDER SYSTEM — MAJOR FEATURE
+
+This is one of the application's most important differentiating features.
+
+Users must be able to create, edit, enable, disable, and delete spending reminders.
+
+Each reminder should support:
+
+- Reminder title.
+- Reminder message.
+- Local notification time.
+- Associated transaction category.
+- Enabled/disabled status.
+- Recurrence configuration.
+- Optional snooze.
+- Next scheduled occurrence.
+
+### Recurrence options
+
+Each reminder must independently support:
+
+1. One time.
+2. Daily.
+3. Weekly.
+4. Monthly.
+5. Custom.
+
+### One-time reminders
+
+Trigger once at the selected date and time.
+
+Do not reschedule after successful completion.
+
+### Daily reminders
+
+Repeat every day at the configured local time.
+
+### Weekly reminders
+
+Allow selecting one or more weekdays.
+
+Examples:
+- Every Monday.
+- Every Monday and Friday.
+- Every Tuesday, Thursday and Saturday.
+
+### Monthly reminders
+
+Allow selecting a day from 1 to 31.
+
+Example:
+- Monthly on the 15th.
+
+If a selected date does not exist in a month, skip that month.
+
+For example, a reminder scheduled for the 31st must not silently move to February 28th.
+
+### Custom reminders
+
+Support a clearly defined custom recurrence configuration.
+
+At minimum, support selected weekdays.
+
+Where reliable, support configurable intervals such as every N days, weeks, or months.
+
+Provide a readable recurrence summary.
+
+Examples:
+- Every day.
+- Every Monday and Friday.
+- Monthly on the 15th.
+- Every 3 days.
+
+Provide a preview of the next scheduled occurrence.
+
+### Reminder reliability
+
+Handle:
+- Device reboot.
+- App restart.
+- Timezone changes.
+- Date boundaries.
+- Leap years.
+- Monthly recurrence.
+- Disabled reminders.
+- Re-enabled reminders.
+- Edited reminders.
+- Duplicate notification prevention.
+
+Each reminder must maintain its own recurrence configuration.
+
+Do not allow editing one reminder to change another reminder's schedule.
+
+---
+
+## 14. DIRECT EXPENSE ENTRY FROM NOTIFICATIONS
+
+This is a critical product requirement.
+
+The user must be able to enter an expense directly from a notification without opening the main application UI.
+
+### Example workflow
+
+1. User creates a Breakfast reminder.
+2. Reminder is scheduled for 9:00 AM.
+3. At 9:00 AM, Android displays a notification.
+4. Notification asks: "How much did you spend on breakfast?"
+5. User enters 250 directly into the notification.
+6. User submits the reply.
+7. The expense is saved to the local database.
+8. User can open the application later and see the expense.
+
+### Android implementation
+
+Use native Kotlin integration.
+
+Investigate and implement appropriate APIs:
+
+- Notification actions.
+- RemoteInput.
+- BroadcastReceiver.
+- Background-safe persistence.
+- Native database access or a reliable shared persistence approach.
+
+The expense must be saved without requiring the Flutter Activity to launch.
+
+### Amount validation
+
+Validate:
+- Empty input.
+- Invalid numbers.
+- Negative values.
+- Unsupported precision.
+- Unreasonably large values.
+- Currency formatting.
+
+Provide sensible error handling.
+
+### Idempotency
+
+Prevent duplicate transactions when:
+- A notification action is submitted more than once.
+- Android retries processing.
+- A receiver is triggered repeatedly.
+
+Use a unique event identifier or equivalent reliable mechanism.
+
+### Persistence
+
+The saved expense must remain available after:
+- Application restart.
+- Device reboot.
+- Notification dismissal.
+- Temporary process termination.
+
+### Permissions and scheduling
+
+Investigate Android notification permissions and exact-alarm restrictions.
+
+Request only necessary permissions.
+
+If exact alarms are unavailable, provide an appropriate inexact scheduling fallback.
+
+Never promise universally exact notification delivery.
+
+If notification permission is denied, normal manual transaction entry must remain available.
+
+### iOS later
+
+Implement a separate iOS solution using native Swift and supported notification text-input actions.
+
+Do not assume Android RemoteInput implementation automatically works on iOS.
+
+Test on actual Apple hardware when available.
+
+---
+
+## 15. SETTINGS AND EXPORT
+
+Implement:
+
+- Currency settings.
+- Application preferences.
+- Reminder preferences.
+- Data export.
+
+Support:
+
+- CSV export.
+- JSON export.
+
+Exported data must preserve financial values and dates accurately.
+
+Avoid exposing personal financial data through logs.
+
+---
+
+## 16. DATABASE AND DATA INTEGRITY
+
+Use Drift and SQLite.
+
+Create appropriate database tables and relationships.
+
+Use database migrations.
+
+Requirements:
+
+- Durable local storage.
+- Referential integrity.
+- Correct transaction updates.
+- Safe deletion.
+- Historical category preservation.
+- Duplicate prevention.
+- Accurate date handling.
+- Reliable reminder persistence.
+
+Never silently discard financial information.
+
+Write database tests.
+
+---
+
+## 17. SECURITY AND PRIVACY
+
+The application is intended to manage personal financial information.
+
+Therefore:
+
+- Keep financial records local by default.
+- Do not introduce mandatory cloud storage.
+- Do not introduce unnecessary analytics.
+- Do not add advertising SDKs.
+- Do not read SMS messages.
+- Do not integrate banks in the MVP.
+- Do not expose financial data in debug logs.
+- Handle exported files carefully.
+- Never commit passwords, tokens, signing keys, or secrets.
+
+---
+
+## 18. GIT WORKFLOW — FULLY AUTONOMOUS
+
+The project owner explicitly authorizes routine Git operations.
+
+Do not request approval for normal branching, committing, merging, and pushing.
+
+### Branch architecture
+
+main:
+- Stable branch.
+- Release-ready code.
+- Only receive completed and verified development releases.
+
+dev:
+- Primary development branch.
+- All feature development begins from this branch.
+- Integration branch.
+
+feature/*:
+- Short-lived feature branches.
+- Always created from the latest dev branch.
+
+### Initial setup
+
+1. Inspect the existing Git repository.
+2. Preserve existing user files and history.
+3. Check current branch and remote.
+4. Initialize main if necessary.
+5. Create dev from main.
+6. Push dev to GitHub.
+7. Switch to dev.
+8. Begin application development from dev.
+
+### Feature development workflow
+
+For every feature:
+
+1. Update the local dev branch safely.
+2. Create a feature branch from dev.
+3. Implement the feature.
+4. Add tests.
+5. Run formatting.
+6. Run static analysis.
+7. Run relevant tests.
+8. Fix failures.
+9. Commit using conventional commit messages.
+10. Merge the completed feature into dev.
+11. Push dev and feature branch to GitHub.
+12. Continue with the next feature.
+
+### Commit conventions
+
+Use:
+
+feat: for new features.
+
+fix: for bug fixes.
+
+refactor: for code restructuring.
+
+test: for tests.
+
+docs: for documentation.
+
+chore: for maintenance.
+
+Examples:
+
+feat: implement dashboard
+
+feat: add transaction management
+
+feat: implement reminder recurrence
+
+feat: support notification expense entry
+
+fix: prevent duplicate reminder transactions
+
+test: add monthly recurrence tests
+
+docs: update development roadmap
+
+### Main branch releases
+
+Keep main stable.
+
+Merge dev into main only after a coherent release milestone has passed the appropriate checks.
+
+Do not merge unfinished or broken work into main.
+
+### Git safety
+
+Routine Git operations are authorized.
+
+However, NEVER:
+
+- Force-push.
+- Rewrite published history.
+- Delete main or dev.
+- Discard uncommitted user changes.
+- Use destructive reset commands without a compelling, verified reason.
+- Use destructive clean commands that could remove user data.
+- Commit credentials or secrets.
+
+Check repository status before switching branches.
+
+Preserve unrelated user modifications.
+
+If a merge conflict occurs, resolve it carefully without discarding work.
+
+If GitHub authentication fails, continue local development and report the blocker.
+
+Never ask the owner to send passwords or access tokens through chat.
+
+### GitHub restrictions
+
+- No GitHub Issues.
+- No Pull Requests.
+- No requirement to use GitHub Projects.
+
+The entire workflow is based on branches and commits.
+
+---
+
+## 19. TESTING STRATEGY
+
+Write appropriate:
+
+- Unit tests.
+- Widget tests.
+- Database tests.
+- Integration tests.
+- Native Android tests where practical.
+
+### Important test cases
+
+#### Transactions
+- Add income.
+- Add expense.
+- Edit transaction.
+- Delete transaction.
+- Validate amount.
+- Verify balance calculations.
+
+#### Categories
+- Create category.
+- Rename category.
+- Archive category.
+- Verify historical transactions.
+
+#### Calendar
+- Month navigation.
+- Leap years.
+- Month boundaries.
+- Selected-day totals.
+
+#### Budgets
+- Budget progress.
+- Budget exceeded.
+- Empty budget.
+- Category-specific calculations.
+
+#### Reminders
+- One-time recurrence.
+- Daily recurrence.
+- Multiple weekly weekdays.
+- Monthly recurrence.
+- Day 31 behavior.
+- Leap-year behavior.
+- Custom recurrence.
+- Edit reminder.
+- Disable reminder.
+- Re-enable reminder.
+- Prevent duplicates.
+- Device reboot handling.
+
+#### Notification expense entry
+- Valid amount.
+- Invalid amount.
+- Empty input.
+- Duplicate submission.
+- Background persistence.
+- Application restart.
+
+### Physical Android release gate
+
+Before claiming the direct notification expense feature is complete, test on a real Android phone:
+
+1. Create a Breakfast reminder.
+2. Wait for its notification.
+3. Enter 250 directly into the notification.
+4. Submit without opening the main application UI.
+5. Open Money Manager.
+6. Verify exactly one LKR 250 Breakfast expense exists.
+7. Verify dashboard totals.
+8. Verify transaction list.
+9. Verify calendar.
+10. Verify reports.
+
+Do not mark this test as passed until it has actually been performed.
+
+Maintain a test matrix distinguishing:
+- Passed.
+- Failed.
+- Not run.
+- Requires physical device.
+- Blocked.
+
+---
+
+## 20. DEVELOPMENT ROADMAP
+
+Follow this sequence.
+
+### Milestone 00 — Environment inspection
+
+- Inspect Ubuntu.
+- Inspect Flutter.
+- Inspect Dart.
+- Inspect Android Studio.
+- Inspect Android SDK.
+- Inspect Git.
+- Inspect repository.
+- Inspect available design references.
+- Document environment status.
+
+Do not assume installation succeeded without verification.
+
+### Milestone 01 — Project initialization
+
+- Initialize Flutter application.
+- Configure Android target.
+- Configure dependencies.
+- Set up project structure.
+- Configure Git main and dev branches.
+- Establish initial documentation.
+- Verify Flutter application builds.
+
+### Milestone 02 — Design system
+
+- Implement Purple & Mint theme.
+- Create reusable components.
+- Create typography system.
+- Create spacing and color tokens.
+- Build application navigation shell.
+- Verify responsiveness.
+
+### Milestone 03 — Database
+
+- Configure Drift.
+- Create database models.
+- Implement migrations.
+- Implement repositories.
+- Add database tests.
+
+### Milestone 04 — Categories
+
+- Default categories.
+- Custom categories.
+- Icons and colors.
+- Reordering.
+- Archiving.
+- Tests.
+
+### Milestone 05 — Transaction entry
+
+- Expense creation.
+- Income creation.
+- Editing.
+- Deletion.
+- Validation.
+- Tests.
+
+### Milestone 06 — Transaction list
+
+- List UI.
+- Search.
+- Filtering.
+- Sorting.
+- Monthly totals.
+
+### Milestone 07 — Calendar
+
+- Monthly navigation.
+- Transaction markers.
+- Selected-day details.
+- Add transaction for selected date.
+
+### Milestone 08 — Dashboard
+
+- Balance.
+- Income.
+- Expenses.
+- Recent transactions.
+- Budget summary.
+- Forecast summary.
+
+### Milestone 09 — Reports
+
+- Charts.
+- Category breakdown.
+- Monthly trends.
+- Date filtering.
+
+### Milestone 10 — Budgets and forecast
+
+- Monthly budgets.
+- Category budgets.
+- Progress.
+- Forecast calculations.
+
+### Milestone 11 — Reminder management
+
+- Reminder creation.
+- Editing.
+- Enable/disable.
+- One-time recurrence.
+- Daily recurrence.
+- Weekly recurrence.
+- Monthly recurrence.
+- Custom recurrence.
+- Next-occurrence preview.
+- Recurrence tests.
+
+### Milestone 12 — Android direct notification entry
+
+- Native Kotlin integration.
+- Notification actions.
+- RemoteInput.
+- Background persistence.
+- Validation.
+- Idempotency.
+- Flutter/native data consistency.
+
+### Milestone 13 — Reliability
+
+- Reboot handling.
+- Permission handling.
+- Timezone handling.
+- Recurrence edge cases.
+- Database integrity.
+- Duplicate prevention.
+- Regression tests.
+
+### Milestone 14 — Settings and export
+
+- Currency.
+- Preferences.
+- CSV export.
+- JSON export.
+
+### Milestone 15 — Android release preparation
+
+- App identity.
+- Launcher icon.
+- Permissions.
+- Release build.
+- Build verification.
+- Physical-device testing.
+- Release documentation.
+
+### Milestone 16 — iOS preparation and implementation
+
+- Review iOS compatibility.
+- Implement native notification actions.
+- Configure iOS permissions.
+- Test on Apple hardware.
+- Document platform differences.
+
+Do not claim iOS is complete without actual iOS build and device verification.
+
+---
+
+## 21. REQUIRED DOCUMENTATION
+
+Create and continuously maintain:
+
+README.md
+
+AGENT_PROGRESS.md
+
+docs/ROADMAP.md
+
+docs/decisions.md
+
+docs/design-tokens.md
+
+docs/test-matrix.md
+
+docs/SETUP.md
+
+### README.md
+
+Include:
+- Product overview.
+- Features.
+- Technology stack.
+- Screenshots when available.
+- Installation instructions.
+- Running instructions.
+- Project structure.
+
+### AGENT_PROGRESS.md
+
+Maintain:
+- Current milestone.
+- Completed milestones.
+- In-progress tasks.
+- Pending tasks.
+- Current branch.
+- Latest commits.
+- Test results.
+- Known bugs.
+- External blockers.
+- Next autonomous action.
+
+### docs/ROADMAP.md
+
+Maintain the complete implementation roadmap.
+
+### docs/decisions.md
+
+Record architecture decisions and their reasons.
+
+### docs/design-tokens.md
+
+Record approved colors, typography, spacing, and component rules.
+
+### docs/test-matrix.md
+
+Track test coverage and actual verification results.
+
+### docs/SETUP.md
+
+Explain environment installation, project configuration, and development commands.
+
+Update documentation as implementation progresses.
+
+---
+
+## 22. CODE QUALITY REQUIREMENTS
+
+- Follow Dart and Flutter conventions.
+- Use meaningful naming.
+- Keep widgets maintainable.
+- Avoid unnecessarily large files.
+- Separate business logic from presentation.
+- Use appropriate error handling.
+- Handle loading and empty states.
+- Avoid hardcoded financial data.
+- Avoid duplicate business logic.
+- Write meaningful tests.
+- Format code consistently.
+- Keep dependencies maintainable.
+
+Before completing a feature:
+1. Run dart format.
+2. Run flutter analyze.
+3. Run relevant tests.
+4. Fix errors.
+5. Update documentation.
+6. Commit the completed work.
+
+Do not suppress warnings or errors merely to make checks pass.
+
+---
+
+## 23. IMPORTANT DEVELOPMENT RULES
+
+1. Preserve all previously implemented working features.
+2. Do not redesign the application without a strong technical or usability reason.
+3. Preserve the approved Purple & Mint visual identity.
+4. Do not skip the reminder recurrence requirements.
+5. Do not simplify away direct notification expense entry.
+6. Do not replace local persistence with temporary in-memory data.
+7. Do not claim unverified functionality.
+8. Do not commit secrets.
+9. Do not create GitHub Issues or Pull Requests.
+10. Maintain the dev-first Git workflow.
+11. Keep main stable.
+12. Continue autonomously after each milestone.
+13. Ask for owner intervention only when genuinely necessary.
+14. Explain unavoidable manual steps in beginner-friendly language.
+15. Prefer completing independent work over stopping because one task is blocked.
+
+---
+
+## 24. FIRST EXECUTION INSTRUCTIONS
+
+The GitHub repository already exists:
+
+https://github.com/Dulmina03/money_manager.git
+
+The repository has been cloned locally.
+
+The development environment:
+- OS: Ubuntu Linux.
+- Cursor: Installed.
+- Flutter: Installed.
+- Dart: Installed.
+- Git: Installed.
+- Android Studio: Installed manually; SDK setup must be verified.
+- Flutter and Dart Cursor extensions: Installed.
+
+The repository currently contains the Cursor project instructions.
+
+### On receiving the instruction "START THE PROJECT"
+
+Immediately:
+
+1. Inspect the complete repository.
+2. Read this project specification.
+3. Inspect all available approved design-reference assets.
+4. Inspect Flutter and Dart versions.
+5. Inspect Android Studio and Android SDK installation.
+6. Run flutter doctor.
+7. Check Git status and existing remote configuration.
+8. Preserve all existing files and user work.
+9. Initialize the required main/dev Git structure safely.
+10. Create and maintain all required documentation.
+11. Start Milestone 01 when the environment permits.
+12. Implement and verify the Flutter foundation.
+13. Continue through the complete roadmap autonomously.
+
+Do not ask the owner to repeat information already present in the project.
+
+Do not stop after environment inspection.
+
+If Android SDK setup is still incomplete, complete all independent preparation work and explain the precise remaining installation action.
+
+Do not initialize the application in an incorrect or unverified environment.
+
+### Final objective
+
+Deliver a complete, polished, reliable Money Manager application that follows the approved product specification.
+
+The owner should only need to:
+- Start the project.
+- Handle unavoidable external permissions or authentication.
+- Connect and test physical devices when requested.
+- Review meaningful progress reports.
+
+Cursor must handle the rest of the development workflow autonomously.
+
+END OF MASTER PROJECT INSTRUCTIONS.
