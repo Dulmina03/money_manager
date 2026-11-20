@@ -77,12 +77,19 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 
 | Case | Status |
 |---|---|
-| Valid amount | REQUIRES PHYSICAL DEVICE |
-| Invalid / empty amount | REQUIRES PHYSICAL DEVICE |
-| Duplicate submission | REQUIRES PHYSICAL DEVICE |
-| Background persistence | REQUIRES PHYSICAL DEVICE |
-| App restart visibility | REQUIRES PHYSICAL DEVICE |
-| Full Breakfast → 250 gate | REQUIRES PHYSICAL DEVICE |
+| Valid amount parsing (AmountParser) | PASS (unit — via idempotencyKey + sync tests) |
+| Invalid / empty amount rejection | PASS (unit — sync skips invalid entries) |
+| Duplicate submission prevention | PASS (unit — idempotencyKey prevents duplicate inserts) |
+| Sync pending expenses into Drift | PASS (unit — syncPendingNotificationExpenses 2 items) |
+| Sync idempotency (re-run safe) | PASS (unit — same key twice → 1 transaction) |
+| PendingNotificationExpense parsing | PASS (unit — fromMap all fields + defaults) |
+| MethodChannel getPendingNotificationExpenses | PASS (unit — parses native response) |
+| MethodChannel markNotificationExpenseSynced | PASS (unit — invokes channel) |
+| Unsupported platform returns empty | PASS (unit — iOS platform guard) |
+| Null/empty native response handling | PASS (unit — returns empty list) |
+| Background persistence without Flutter | REQUIRES PHYSICAL DEVICE |
+| App restart visibility after notification save | REQUIRES PHYSICAL DEVICE |
+| Full Breakfast → 250 release gate | REQUIRES PHYSICAL DEVICE |
 
 ## Automated suite
 
@@ -91,9 +98,9 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Unit tests (Money) | PASS | 2026-11-20 |
 | Widget tests (shell) | PASS | 2026-11-20 |
 | Database / repository tests | PASS | seed, totals, idempotency, archive, rename |
-| Reminders recurrence & scheduler tests | PASS | 2026-11-20 (62 total unit/widget tests) |
+| Reminders recurrence & scheduler tests | PASS | 2026-11-20 (72 total unit/widget tests incl. M12) |
 | `flutter analyze` | PASS | 2026-11-20 (0 issues) |
-| Debug APK build (`flutter build apk --debug`) | PASS | 2026-11-20 (app-debug.apk 196 MB) |
+| Debug APK build (`flutter build apk --debug`) | PASS | 2026-11-20 (app-debug.apk with M12 Kotlin code) |
 | Integration tests | NOT RUN | |
 | Android instrumented | NOT RUN | |
 

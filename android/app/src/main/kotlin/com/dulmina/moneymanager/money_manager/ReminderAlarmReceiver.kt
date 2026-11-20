@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.RemoteInput
 
 /**
  * Fires when AlarmManager delivers a reminder.
@@ -51,6 +52,41 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or immutableFlag(),
         )
 
+        val remoteInput = RemoteInput.Builder(ReminderIds.EXTRA_REPLY_AMOUNT)
+            .setLabel("Enter amount (e.g. 250)")
+            .build()
+
+        val replyIntent = Intent(context, NotificationReplyReceiver::class.java).apply {
+            action = ReminderIds.ACTION_REPLY
+            putExtra(ReminderIds.EXTRA_REMINDER_ID, reminderId)
+            putExtra(ReminderIds.EXTRA_CATEGORY_ID, categoryId)
+            putExtra(ReminderIds.EXTRA_TITLE, title)
+            putExtra(ReminderIds.EXTRA_TRIGGER_AT, triggerAt)
+            putExtra(ReminderIds.EXTRA_EVENT_ID, eventId)
+        }
+
+        val replyFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+        } else {
+            PendingIntent.FLAG_UPDATE_CURRENT
+        }
+
+        val replyPendingIntent = PendingIntent.getBroadcast(
+            context,
+            reminderId,
+            replyIntent,
+            replyFlag,
+        )
+
+        val replyAction = NotificationCompat.Action.Builder(
+            R.mipmap.ic_launcher,
+            "Enter expense",
+            replyPendingIntent,
+        )
+            .addRemoteInput(remoteInput)
+            .setAllowGeneratedReplies(false)
+            .build()
+
         val notification = NotificationCompat.Builder(context, ReminderIds.CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
@@ -60,6 +96,7 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(openApp)
+            .addAction(replyAction)
             .setOnlyAlertOnce(true)
             .addExtras(
                 android.os.Bundle().apply {

@@ -162,4 +162,81 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
   });
+
+  group('Milestone 12 — pending notification expenses', () {
+    test('getPendingNotificationExpenses parses native response', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            if (call.method == 'getPendingNotificationExpenses') {
+              return [
+                {
+                  'idempotencyKey': 'notification-5-999',
+                  'amountMinor': 25000,
+                  'categoryId': 3,
+                  'title': 'Breakfast',
+                  'occurredAtMillis': 1700000000000,
+                  'source': 'notification',
+                  'isSynced': false,
+                },
+              ];
+            }
+            return null;
+          });
+
+      final scheduler = AndroidReminderScheduler(
+        channel: channel,
+        forceSupported: true,
+      );
+      final pending = await scheduler.getPendingNotificationExpenses();
+      expect(pending, hasLength(1));
+      expect(pending.first.idempotencyKey, 'notification-5-999');
+      expect(pending.first.amountMinor, 25000);
+      expect(pending.first.categoryId, 3);
+      expect(pending.first.title, 'Breakfast');
+    });
+
+    test('markNotificationExpenseSynced invokes channel', () async {
+      final scheduler = AndroidReminderScheduler(
+        channel: channel,
+        forceSupported: true,
+      );
+      await scheduler.markNotificationExpenseSynced('test-key');
+      expect(log.last.method, 'markNotificationExpenseSynced');
+      expect((log.last.arguments as Map)['idempotencyKey'], 'test-key');
+    });
+
+    test(
+      'getPendingNotificationExpenses returns empty on unsupported platform',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        try {
+          final scheduler = AndroidReminderScheduler(channel: channel);
+          final pending = await scheduler.getPendingNotificationExpenses();
+          expect(pending, isEmpty);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      },
+    );
+
+    test(
+      'getPendingNotificationExpenses handles null/empty response',
+      () async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, (call) async {
+              if (call.method == 'getPendingNotificationExpenses') {
+                return null;
+              }
+              return null;
+            });
+
+        final scheduler = AndroidReminderScheduler(
+          channel: channel,
+          forceSupported: true,
+        );
+        final pending = await scheduler.getPendingNotificationExpenses();
+        expect(pending, isEmpty);
+      },
+    );
+  });
 }

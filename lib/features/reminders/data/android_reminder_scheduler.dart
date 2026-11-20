@@ -28,6 +28,39 @@ class ScheduleResult {
   }
 }
 
+/// Pending expense recorded natively via Android notification RemoteInput.
+class PendingNotificationExpense {
+  const PendingNotificationExpense({
+    required this.idempotencyKey,
+    required this.amountMinor,
+    required this.categoryId,
+    required this.title,
+    required this.occurredAtMillis,
+    required this.source,
+    required this.isSynced,
+  });
+
+  final String idempotencyKey;
+  final int amountMinor;
+  final int categoryId;
+  final String title;
+  final int occurredAtMillis;
+  final String source;
+  final bool isSynced;
+
+  factory PendingNotificationExpense.fromMap(Map<dynamic, dynamic> map) {
+    return PendingNotificationExpense(
+      idempotencyKey: map['idempotencyKey'] as String? ?? '',
+      amountMinor: (map['amountMinor'] as num?)?.toInt() ?? 0,
+      categoryId: (map['categoryId'] as num?)?.toInt() ?? 0,
+      title: map['title'] as String? ?? 'Expense',
+      occurredAtMillis: (map['occurredAtMillis'] as num?)?.toInt() ?? 0,
+      source: map['source'] as String? ?? 'notification',
+      isSynced: map['isSynced'] == true,
+    );
+  }
+}
+
 /// Flutter ↔ Android MethodChannel for AlarmManager reminder scheduling.
 ///
 /// Native side stores a schedule snapshot for reboot recovery and tags each
@@ -133,5 +166,25 @@ class AndroidReminderScheduler {
       'requestNotificationPermission',
     );
     return value ?? false;
+  }
+
+  Future<List<PendingNotificationExpense>>
+  getPendingNotificationExpenses() async {
+    if (!isSupported) return const [];
+    final raw = await _channel.invokeMethod<List<dynamic>>(
+      'getPendingNotificationExpenses',
+    );
+    if (raw == null) return const [];
+    return raw
+        .whereType<Map<dynamic, dynamic>>()
+        .map((e) => PendingNotificationExpense.fromMap(e))
+        .toList();
+  }
+
+  Future<void> markNotificationExpenseSynced(String idempotencyKey) async {
+    if (!isSupported) return;
+    await _channel.invokeMethod<void>('markNotificationExpenseSynced', {
+      'idempotencyKey': idempotencyKey,
+    });
   }
 }
