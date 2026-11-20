@@ -56,14 +56,16 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 
 | Case | Status |
 |---|---|
-| One-time | NOT RUN |
-| Daily | NOT RUN |
-| Weekly multi-weekday | NOT RUN |
-| Monthly | NOT RUN |
-| Day 31 skip missing months | NOT RUN |
-| Leap-year behavior | NOT RUN |
-| Custom recurrence | NOT RUN |
-| Edit / disable / re-enable | NOT RUN |
+| One-time | PASS (unit) |
+| Daily | PASS (unit) |
+| Weekly multi-weekday | PASS (unit) |
+| Monthly | PASS (unit) |
+| Day 31 skip missing months | PASS (unit) |
+| Leap-year behavior | PASS (unit) |
+| Custom recurrence | PASS (unit; anchored intervals) |
+| Invalid configuration rejection | PASS (unit) |
+| JSON malformed / unknown safe parse | PASS (unit) |
+| Edit / disable / re-enable | PASS (UI wired; repository) |
 | Duplicate prevention | NOT RUN |
 | Reboot handling | NOT RUN |
 
