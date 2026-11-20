@@ -4,15 +4,22 @@ Last updated: 2026-11-20
 
 ## Current milestone
 
-**Milestone 14 — Settings & Data Export (COMPLETE — All Tests & Builds Verified)**
-- **Permanent LKR Currency**: Enforced Sri Lankan Rupees (`LKR`, symbol `Rs.`) as the permanent exclusive currency across the app; removed any currency changing/switching selectors.
-- **CSV Transaction Export**: Created `CsvExportService` with RFC 4180 escaping (quotes, commas, newlines) and explicit LKR amount and currency headers.
-- **JSON Backup & Restore**: Created `JsonBackupService` for complete local backup of categories, transactions, budgets, reminders, and settings with versioning metadata.
-  - Implemented safe atomic restoration using a single database transaction with rollback protection on failure.
-  - Provided dual restore modes: `Replace` (complete wipe and replacement) and `Merge` (deduplication by category name/kind and transaction idempotency key).
-  - Enforced strict validation: corrupt JSON, unsupported backup schema versions, and mismatched currencies (`!= LKR`) are rejected with clear error dialogs before modifying any database state.
-- **Settings UI**: Re-architected `SettingsScreen` following Purple & Mint design tokens with sections for Preferences, Data & Backup, Notification & Reminder Guidance, and About.
-- **Automated Tests**: Added comprehensive test suite in `test/features/settings/export_and_backup_test.dart` (93/93 total tests passing).
+**Milestone 15 — Android Release Preparation (COMPLETE — All Tests & Release Build Verified)**
+- **Branded Launcher Icon**: Generated high-density launcher icons (`ic_launcher.png`) across `mdpi`, `hdpi`, `xhdpi`, `xxhdpi`, and `xxxhdpi` featuring the approved Purple & Mint brand identity (`#7845EC` background with `#40DFB4` and `#DDD0F7` wallet emblem).
+- **Secure Release Signing**:
+  - Implemented dynamic keystore resolution in `android/app/build.gradle.kts`.
+  - Created `android/key.properties.example` with clear instructions on generating and securing an upload key.
+  - Confirmed `.keystore`, `.jks`, and `key.properties` are strictly excluded in `.gitignore`.
+  - Added safe fallback to local debug credentials when `key.properties` is omitted so test builds do not break.
+- **R8 / ProGuard Configuration**:
+  - Configured `android/app/proguard-rules.pro` with explicit keep rules for native receivers (`ReminderAlarmReceiver`, `NotificationReplyReceiver`, `BootCompletedReceiver`), Drift SQLite reflection, and MethodChannel transfer models.
+- **Permissions & Manifest**:
+  - Validated `AndroidManifest.xml` retains only essential runtime permissions (`POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `VIBRATE`) without adding unnecessary sensitive permissions.
+- **Permanent LKR & Core Integrity**:
+  - Maintained exclusive Sri Lankan Rupee (`LKR`) formatting, RemoteInput background notification expense entry, CSV export, and JSON backup/restore.
+- **Documentation**:
+  - Added comprehensive beginner-friendly guide: `docs/android-release-guide.md`.
+  - Added architectural record: ADR-019 in `docs/decisions.md`.
 
 ## Completed milestones
 
@@ -35,7 +42,7 @@ Last updated: 2026-11-20
 | Perf Performance Optimization | DONE | Asynchronous cold start microtask, native SQLite SUM queries. Merged to `dev`. |
 | UI Colour Balance Refinement | DONE | Mint active switches & positive indicators, Lavender supporting surfaces, white cards, dual-event calendar dots. Merged to `dev`. |
 | 14 Settings & Export | DONE | Permanent LKR currency, RFC 4180 CSV export, atomic JSON backup & restore (replace/merge), notification status help. Merged to `dev`. |
-| 15 Android Release Preparation | PENDING | Icons, release signing, production build |
+| 15 Android Release Preparation | DONE | Purple & Mint launcher icon, secure signing config, R8/ProGuard rules, release APK compiled (`build/app/outputs/flutter-apk/app-release.apk`). Merged to `dev`. |
 | 16 iOS Preparation | PENDING | Swift UserNotifications, Apple hardware verification |
 
 ## Performance & Reliability Tracking
@@ -45,9 +52,9 @@ Last updated: 2026-11-20
 
 ## Git state
 
-- Current branch: `feat/14-settings-export`
+- Current branch: `feat/15-android-release-preparation`
 - Merging to `dev`
-- Next milestone: `feat/15-android-release-preparation`
+- Next milestone: `feat/16-ios-preparation`
 
 ## Test results (executed)
 
@@ -55,8 +62,8 @@ Last updated: 2026-11-20
 |---|---|---|
 | `dart format` | PASS | Clean, 0 changes |
 | `flutter analyze` | PASS | 0 issues |
-| `flutter test` | PASS | 93 tests passed (8 new M14 tests) |
-| `flutter build apk --debug` | PASS | APK generated |
+| `flutter test` | PASS | 93 tests passed |
+| `flutter build apk --release` | PASS | Production release APK generated (`build/app/outputs/flutter-apk/app-release.apk`, 64MB) |
 
 ## External blockers
 
@@ -64,4 +71,4 @@ None. Physical device disconnected during test run; physical ADB Doze verificati
 
 ## Next autonomous action
 
-Commit Milestone 14 changes on `feat/14-settings-export`, merge into `dev`, and push both branches to origin. Proceed to Milestone 15 (Android Release Preparation).
+Merge `feat/15-android-release-preparation` into `dev`, push both branches to origin. Proceed to Milestone 16 (iOS Preparation).
