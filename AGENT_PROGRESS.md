@@ -4,34 +4,37 @@ Last updated: 2026-11-20
 
 ## Current milestone
 
-**Milestone 10 — Budgets** (next after M09 merge)
+**Milestone 11 — Reminders** (next after M10 merge)
 
 ## Completed milestones
 
 | Milestone | Status | Notes |
 |---|---|---|
-| 00–08 | DONE | Through dashboard + forecast |
-| 09 Reports | DONE | Donut chart, income/expense compare, category breakdown |
-| 10–16 | PENDING | Budgets next |
+| 00–09 | DONE | Through reports |
+| 10 Budgets + forecast | DONE | Monthly/category budgets, progress, warnings |
+| 11 Reminders | PENDING | Recurrence suite |
+| 12 Notification entry | PENDING | Needs physical phone |
+| 13–16 | PENDING | |
 
 ## Git state
 
-- Branch: `feat/09-reports` → merge into `dev`
+- Branch: `feat/10-budgets-forecast` → merge into `dev`
+- Integration branch `dev` is current source of truth on GitHub
 
 ## Test results
 
 | Check | Result |
 |---|---|
 | `flutter analyze` | PASS |
-| `flutter test` | PASS (24 tests) |
-| Emulator UI | BLOCKED — low disk space (~6 GB free) |
+| `flutter test` | PASS (28 tests) |
+| Emulator / phone UI | BLOCKED — low disk space |
 
 ## External blockers
 
-1. **Your action needed when convenient:** free more disk space (about 12 GB recommended) or plug in an Android phone so we can run the app on a device.
-2. Physical phone later for Milestone 12 notification reply gate.
+1. **Disk space:** About 6 GB free; emulator needs more. Free space or use a phone.
+2. Milestone 12 needs a real Android phone later.
 
 ## Next autonomous action
 
-1. Merge/push Milestone 09.
-2. Implement budgets (Milestone 10).
+1. Merge/push Milestone 10.
+2. Begin reminder management (Milestone 11).
