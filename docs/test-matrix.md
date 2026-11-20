@@ -8,7 +8,7 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 |---|---|---|---|
 | flutter doctor (Android) | PASS | 2026-11-20 | Linux desktop tools missing — OK |
 | Emulator available | PASS | 2026-11-20 | emulator-5554 API 37 |
-| Physical Android phone | NOT RUN | | Needed for Milestone 12 |
+| Physical Android phone | PASS | 2026-11-20 | Samsung Galaxy A04s (Android 14, API 34) |
 
 ## Milestone / feature tests
 
@@ -87,9 +87,10 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | MethodChannel markNotificationExpenseSynced | PASS (unit — invokes channel) |
 | Unsupported platform returns empty | PASS (unit — iOS platform guard) |
 | Null/empty native response handling | PASS (unit — returns empty list) |
-| Background persistence without Flutter | REQUIRES PHYSICAL DEVICE |
-| App restart visibility after notification save | REQUIRES PHYSICAL DEVICE |
-| Full Breakfast → 250 release gate | REQUIRES PHYSICAL DEVICE |
+| Background persistence without Flutter | PASS (Samsung Galaxy A04s, Android 14) |
+| App restart visibility after notification save | PASS (Samsung Galaxy A04s, Android 14) |
+| Full Breakfast → 250 release gate | PASS (Samsung Galaxy A04s, Android 14 — appears in Dashboard, List, Calendar, Reports) |
+| SQLite date format migration self-repair | PASS (Samsung Galaxy A04s, Android 14) |
 
 ## Automated suite
 

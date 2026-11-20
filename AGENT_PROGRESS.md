@@ -4,7 +4,7 @@ Last updated: 2026-11-20
 
 ## Current milestone
 
-**Milestone 12 — Notification Direct Entry (FIXED — awaiting physical device re-test)**
+**Milestone 12 — Notification Direct Entry (COMPLETE — Physical Device Verified)**
 - Android RemoteInput inline reply: user enters expense amount directly into the notification.
 - NotificationReplyReceiver: BroadcastReceiver validates amount via AmountParser, enforces idempotency, persists via NotificationExpenseStore, updates notification with confirmation/error.
 - NotificationExpenseStore: SharedPreferences inbox journal + direct background SQLite insert into Drift DB, idempotency key deduplication (capped at 200 keys). Fixed datetime column format from ISO 8601 text strings to Unix-seconds integers to match Drift's storage model.
@@ -13,6 +13,12 @@ Last updated: 2026-11-20
 - Diagnostic logging: stack traces logged on synchronization failure in `bootstrap.dart` and `TransactionRepository.syncPendingNotificationExpenses`.
 - PendingNotificationExpense data class with Dart/Kotlin parity.
 - Bootstrap wired: sync runs before alarm reschedule on every app launch.
+- **Physical device release gate passed on Samsung Galaxy A04s (Android 14)**:
+  - Notification received successfully.
+  - Expense amount entered and submitted directly from notification.
+  - LKR 250 Breakfast expense saved successfully.
+  - Expense appears exactly once in Dashboard, Transactions, Calendar and Reports.
+  - Date-format migration fix verified on the physical device.
 
 ## Completed milestones
 
@@ -30,7 +36,7 @@ Last updated: 2026-11-20
 | 09 Financial Reports | DONE | Category breakdown pie/donut charts, spending trends |
 | 10 Budgets & Forecast | DONE | Monthly/category budgets, threshold alerts, month-end estimate |
 | 11 Reminders | DONE | Recurrence engine, CRUD UI, Android AlarmManager, reboot receiver |
-| 12 Notification Direct Entry | IN PROGRESS (fix implemented) | Fixed SQLite date type mismatch (Unix-seconds integers) & added self-repair migration. Ready for physical re-test. |
+| 12 Notification Direct Entry | DONE | Kotlin RemoteInput, background persistence, idempotency, Flutter sync. Verified on Samsung Galaxy A04s (Android 14). |
 | 13 Reliability | PENDING | Timezone, Doze, reboot recovery tests, stress validation |
 | 14 Settings & Export | PENDING | Currency preferences, CSV/JSON export |
 | 15 Android Release Preparation | PENDING | Icons, release signing, production build |
@@ -66,8 +72,8 @@ Last updated: 2026-11-20
 
 ## External blockers
 
-1. Physical phone for Milestone 12 notification reply release gate (`Breakfast` reminder → reply `250` → verify 1 expense).
+None. (Milestone 12 physical-device verification passed).
 
 ## Next autonomous action
 
-Commit Milestone 12, merge into `dev`, push to GitHub.
+Prepare branch `test/13-reliability` from latest `dev` for Milestone 13 (Reliability).
