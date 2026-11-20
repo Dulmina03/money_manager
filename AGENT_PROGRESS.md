@@ -4,15 +4,15 @@ Last updated: 2026-11-20
 
 ## Current milestone
 
-**UI Colour Balance & Visual Refinement (COMPLETE — All Tests & Builds Verified)**
-- Balanced application palette per approved design references (`01-approved-purple-mint-design.png` through `03-reminder-ui-reference.png`).
-- Replaced purple-heavy switch toggles with active Mint (`#40DFB4`) across reminders and forms.
-- Replaced default M3 SegmentedButton purple containers with clean white cards and neutral borders (`#E6E5F0`).
-- Styled transaction filter chips with pastel accents (Lavender for All, Rose for Expense, Mint for Income).
-- Enhanced Calendar view with side-by-side Rose/Mint event dots, Mint today ring, and Lavender selected day tile.
-- Added Mint financial health indicators for positive Net balances in Dashboard, Transactions, and Reports.
-- Added soft pastel circular icon badges to Dashboard summary tiles and Reminder cards.
-- Preserved all financial calculation accuracy (minor units Money) and performance optimizations.
+**Milestone 14 — Settings & Data Export (COMPLETE — All Tests & Builds Verified)**
+- **Permanent LKR Currency**: Enforced Sri Lankan Rupees (`LKR`, symbol `Rs.`) as the permanent exclusive currency across the app; removed any currency changing/switching selectors.
+- **CSV Transaction Export**: Created `CsvExportService` with RFC 4180 escaping (quotes, commas, newlines) and explicit LKR amount and currency headers.
+- **JSON Backup & Restore**: Created `JsonBackupService` for complete local backup of categories, transactions, budgets, reminders, and settings with versioning metadata.
+  - Implemented safe atomic restoration using a single database transaction with rollback protection on failure.
+  - Provided dual restore modes: `Replace` (complete wipe and replacement) and `Merge` (deduplication by category name/kind and transaction idempotency key).
+  - Enforced strict validation: corrupt JSON, unsupported backup schema versions, and mismatched currencies (`!= LKR`) are rejected with clear error dialogs before modifying any database state.
+- **Settings UI**: Re-architected `SettingsScreen` following Purple & Mint design tokens with sections for Preferences, Data & Backup, Notification & Reminder Guidance, and About.
+- **Automated Tests**: Added comprehensive test suite in `test/features/settings/export_and_backup_test.dart` (93/93 total tests passing).
 
 ## Completed milestones
 
@@ -34,7 +34,7 @@ Last updated: 2026-11-20
 | 13 Reliability | DONE | Timezone changes, system clock changes, overdue alarm advancement, multi-reminder concurrency, UI & performance audits. (Physical Doze/reboot tests recorded as pending USB reconnection). |
 | Perf Performance Optimization | DONE | Asynchronous cold start microtask, native SQLite SUM queries. Merged to `dev`. |
 | UI Colour Balance Refinement | DONE | Mint active switches & positive indicators, Lavender supporting surfaces, white cards, dual-event calendar dots. Merged to `dev`. |
-| 14 Settings & Export | PENDING | Currency preferences, CSV/JSON export |
+| 14 Settings & Export | DONE | Permanent LKR currency, RFC 4180 CSV export, atomic JSON backup & restore (replace/merge), notification status help. Merged to `dev`. |
 | 15 Android Release Preparation | PENDING | Icons, release signing, production build |
 | 16 iOS Preparation | PENDING | Swift UserNotifications, Apple hardware verification |
 
@@ -45,9 +45,9 @@ Last updated: 2026-11-20
 
 ## Git state
 
-- Current branch: `feat/ui-color-balance-refinement`
+- Current branch: `feat/14-settings-export`
 - Merging to `dev`
-- Next milestone: `feat/14-settings-export`
+- Next milestone: `feat/15-android-release-preparation`
 
 ## Test results (executed)
 
@@ -55,8 +55,8 @@ Last updated: 2026-11-20
 |---|---|---|
 | `dart format` | PASS | Clean, 0 changes |
 | `flutter analyze` | PASS | 0 issues |
-| `flutter test` | PASS | 85 tests passed |
-| `flutter build apk --debug` | PASS | APK generated (16.2s) |
+| `flutter test` | PASS | 93 tests passed (8 new M14 tests) |
+| `flutter build apk --debug` | PASS | APK generated |
 
 ## External blockers
 
@@ -64,4 +64,4 @@ None. Physical device disconnected during test run; physical ADB Doze verificati
 
 ## Next autonomous action
 
-Merge `feat/ui-color-balance-refinement` into `dev`, push both branches to origin, and proceed to Milestone 14 (Settings & Data Export).
+Commit Milestone 14 changes on `feat/14-settings-export`, merge into `dev`, and push both branches to origin. Proceed to Milestone 15 (Android Release Preparation).

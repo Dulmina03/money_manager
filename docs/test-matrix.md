@@ -98,6 +98,26 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 |---|---|---|
 | Timezone change trigger handling | PASS (unit + Kotlin BroadcastReceiver) | `ACTION_TIMEZONE_CHANGED` registered in manifest; wall-clock math verified |
 | System time / clock set trigger handling | PASS (unit + Kotlin BroadcastReceiver) | `ACTION_TIME_CHANGED` registered in manifest |
+| Overdue alarm advance on boot/time change | PASS (unit) | Advance past recurring alarms to next slot |
+| One-time expired alarm drop | PASS (unit) | Expired one-time alarms dropped cleanly |
+| Multi-reminder concurrency & isolation | PASS (unit) | Distinct intent codes and cancellation isolation |
+| Physical Doze / Standby & Alarm delivery | REQUIRES PHYSICAL DEVICE | Pending Samsung Galaxy A04s USB reconnection |
+| Physical device reboot recovery | REQUIRES PHYSICAL DEVICE | Pending Samsung Galaxy A04s USB reconnection |
+
+### Settings & Data Export (Milestone 14)
+
+| Case | Status | Notes |
+|---|---|---|
+| Permanent LKR currency enforcement | PASS (unit + UI) | AppConstants.defaultCurrencyCode = 'LKR'; no currency selector |
+| CSV transaction export format | PASS (unit) | RFC 4180 escaping, header, LKR currency column |
+| Empty CSV export | PASS (unit) | Generates header without errors |
+| JSON backup creation | PASS (unit) | Full schema export (categories, txns, budgets, reminders, settings) |
+| JSON validation & error handling | PASS (unit) | Corrupt JSON, unsupported version, and non-LKR rejected |
+| JSON restore (Replace mode) | PASS (unit) | Wipes and restores complete database state |
+| JSON restore (Merge mode) | PASS (unit) | Deduplicates categories and transactions by key |
+| JSON restore atomicity & data protection | PASS (unit) | Single DB transaction rollback on failure |
+| Notification permission check & guidance | PASS (unit + UI) | Displays actual status for notifications and exact alarms |
+
 | Overdue recurring alarm advance | PASS (unit) | Overdue daily, weekly, monthly advance to next valid future occurrence |
 | Expired one-time alarm safe drop | PASS (unit) | Past one-time reminders return null, preventing phantom firing |
 | Multi-reminder concurrency & isolation | PASS (unit) | Multiple simultaneous alarms maintain isolated arguments and cancellation |

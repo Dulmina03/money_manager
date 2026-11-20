@@ -132,3 +132,14 @@
 **Why:**
 - Travel across timezones or manual device clock changes must not cause reminders to fire at the wrong local wall-clock hour or become indefinitely unscheduled.
 - If a phone is powered off or deep-asleep across a scheduled reminder window, turning it back on must resume the recurring schedule rather than permanently dropping future reminders.
+
+## ADR-018: Permanent LKR Currency & Atomic JSON Backup/Restore
+
+**Decision:**
+- Sri Lankan Rupee (`LKR`, symbol `Rs.`) is the permanent, exclusive currency of the application. Multi-currency and currency selection are intentionally excluded from the product.
+- CSV transaction exports include explicit `Amount` and `Currency` (`LKR`) headers, with RFC 4180 escaping.
+- JSON backup encompasses categories, transactions, budgets, reminders, and app settings under versioned metadata.
+- JSON restore operates atomically inside a single database transaction. Supported modes: `Replace` (complete wipe and restore) and `Merge` (deduplicated by category name/kind and transaction idempotency key). Invalid or mismatched currency backups (`!= LKR`) are rejected with clear user error dialogs before touching SQLite data.
+
+**Why:**
+- Maintains exact monetary integrity, privacy-first local data sovereignty, and prevents data corruption or silent loss during import.
