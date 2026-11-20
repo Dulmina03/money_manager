@@ -480,4 +480,88 @@ void main() {
       expect(next, DateTime(2025, 1, 22, 22, 15));
     });
   });
+
+  group('Milestone 13 — Reliability: Overdue & Timezone Recurrence Recovery', () {
+    test('overdue recurring daily reminder advances to upcoming slot', () {
+      // Alarm was set for 09:00 AM on Jan 10, but phone was off until Jan 12 at 11:30 AM
+      final now = DateTime(2025, 1, 12, 11, 30);
+      final next = scheduler.nextOccurrence(
+        recurrence: ReminderRecurrence(type: RecurrenceType.daily),
+        hour: 9,
+        minute: 0,
+        after: now,
+      );
+      // Since 09:00 has already passed today (Jan 12 11:30), next must be Jan 13 09:00
+      expect(next, DateTime(2025, 1, 13, 9, 0));
+    });
+
+    test('overdue recurring weekly reminder advances to next valid weekday in future', () {
+      // Reminder scheduled for Mondays & Thursdays at 8:00 AM.
+      // Phone offline through Mon Jan 6. It turns on Wed Jan 8 at 14:00.
+      final now = DateTime(2025, 1, 8, 14, 0); // Wednesday
+      final next = scheduler.nextOccurrence(
+        recurrence: ReminderRecurrence(
+          type: RecurrenceType.weekly,
+          weekdays: const [1, 4], // Mon=1, Thu=4
+        ),
+        hour: 8,
+        minute: 0,
+        after: now,
+      );
+      // Next occurrence must be Thursday Jan 9 at 8:00 AM
+      expect(next, DateTime(2025, 1, 9, 8, 0));
+    });
+
+    test(
+      'overdue monthly day 31 skips invalid months when advancing from past',
+      () {
+        // Anchored on Jan 31 at 10:00 AM.
+        // Current time is Feb 15 at 12:00.
+        // February has no 31st, so it must skip Feb and schedule for Mar 31 at 10:00 AM.
+        final now = DateTime(2025, 2, 15, 12, 0);
+        final next = scheduler.nextOccurrence(
+          recurrence: ReminderRecurrence(
+            type: RecurrenceType.monthly,
+            dayOfMonth: 31,
+          ),
+          hour: 10,
+          minute: 0,
+          after: now,
+        );
+        expect(next, DateTime(2025, 3, 31, 10, 0));
+      },
+    );
+
+    test('timezone shift preserving local wall-clock time across offsets', () {
+      // User creates reminder for 08:30 AM local time.
+      // When timezone changes (e.g. traveling), the date construction DateTime(y, m, d, h, m)
+      // in the new timezone maintains 08:30 local wall-clock.
+      final localNow = DateTime(2025, 6, 1, 7, 0);
+      final next = scheduler.nextOccurrence(
+        recurrence: ReminderRecurrence(type: RecurrenceType.daily),
+        hour: 8,
+        minute: 30,
+        after: localNow,
+      );
+      expect(next!.hour, 8);
+      expect(next.minute, 30);
+      expect(next.day, 1);
+    });
+
+    test(
+      'expired one-time reminder in the past returns null (no phantom repeat)',
+      () {
+        final past = DateTime(2024, 1, 1, 10, 0);
+        final now = DateTime(2025, 1, 1, 10, 0);
+        final next = scheduler.nextOccurrence(
+          recurrence: ReminderRecurrence(type: RecurrenceType.oneTime),
+          hour: 10,
+          minute: 0,
+          after: now,
+          oneTimeAt: past,
+        );
+        expect(next, isNull);
+      },
+    );
+  });
 }

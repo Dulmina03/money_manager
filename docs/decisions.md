@@ -121,3 +121,14 @@
 - Direct SQLite write gives immediate visibility if the user opens the app quickly; the inbox journal guarantees no data loss if the direct write fails.
 - Three-layer idempotency prevents any duplicate expense regardless of timing, retries, or race conditions.
 - Separate receiver keeps alarm scheduling and expense handling loosely coupled.
+
+## ADR-017: Multi-Broadcast Intent Recovery and Overdue Alarm Re-Arming
+
+**Decision:**
+- Extend native `BootCompletedReceiver` to listen for `ACTION_TIMEZONE_CHANGED` and `ACTION_TIME_CHANGED` (`TIME_SET`) in addition to `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED`.
+- In `ReminderScheduler.rescheduleAllFromStore()`, if an enabled recurring reminder's `triggerAtMillis` is in the past (`<= now`), advance it to the next valid upcoming occurrence using `NativeRecurrence.nextTriggerMillis()` before scheduling with `AlarmManager`. One-time reminders that have passed are cleanly expired without creating phantom alarms.
+- Maintain permanent requirements for UI Colour Balance (balancing Purple with Mint and Lavender) and Performance (reducing startup blocking work and using SQL aggregations).
+
+**Why:**
+- Travel across timezones or manual device clock changes must not cause reminders to fire at the wrong local wall-clock hour or become indefinitely unscheduled.
+- If a phone is powered off or deep-asleep across a scheduled reminder window, turning it back on must resume the recurring schedule rather than permanently dropping future reminders.
