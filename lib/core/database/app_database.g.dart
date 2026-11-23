@@ -2823,6 +2823,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BudgetsTable budgets = $BudgetsTable(this);
   late final $RemindersTable reminders = $RemindersTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final Index transactionsOccurredAtIdx = Index(
+    'transactions_occurred_at_idx',
+    'CREATE INDEX transactions_occurred_at_idx ON transactions (occurred_at)',
+  );
+  late final Index transactionsTypeOccurredAtIdx = Index(
+    'transactions_type_occurred_at_idx',
+    'CREATE INDEX transactions_type_occurred_at_idx ON transactions (type, occurred_at)',
+  );
+  late final Index transactionsCategoryIdIdx = Index(
+    'transactions_category_id_idx',
+    'CREATE INDEX transactions_category_id_idx ON transactions (category_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2833,6 +2845,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     budgets,
     reminders,
     appSettings,
+    transactionsOccurredAtIdx,
+    transactionsTypeOccurredAtIdx,
+    transactionsCategoryIdIdx,
   ];
 }
 

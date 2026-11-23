@@ -48,7 +48,9 @@ class _CalendarViewState extends ConsumerState<CalendarView> {
 
   @override
   Widget build(BuildContext context) {
-    final asyncTx = ref.watch(allTransactionsProvider);
+    final asyncTx = ref.watch(
+      monthTransactionsProvider((year: _month.year, month: _month.month)),
+    );
     final categoriesById = ref.watch(categoriesByIdProvider);
 
     return asyncTx.when(
@@ -57,12 +59,7 @@ class _CalendarViewState extends ConsumerState<CalendarView> {
         title: 'Could not load calendar',
         message: error.toString(),
       ),
-      data: (all) {
-        final monthItems = filterTransactions(
-          transactions: all,
-          year: _month.year,
-          month: _month.month,
-        );
+      data: (monthItems) {
         final byDay = <DateTime, List<Transaction>>{};
         for (final tx in monthItems) {
           final local = tx.occurredAt.toLocal();

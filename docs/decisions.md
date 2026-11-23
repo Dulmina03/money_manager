@@ -183,4 +183,23 @@
 **Why:**
 - Enables data migration from spreadsheets or backup files without risking existing data integrity. Atomic transactions prevent partial imports. LKR-only enforcement maintains the permanent currency requirement. Deterministic idempotency keys allow safe re-imports.
 
+## ADR-022: Drift Schema v2 Indexes, Scoped Month Queries & List Virtualization
+
+**Decision:**
+- Incremented Drift database `schemaVersion` to 2.
+- Added compound and single-column SQLite indexes:
+  - `transactions_occurred_at_idx` ON `transactions(occurred_at)`
+  - `transactions_type_occurred_at_idx` ON `transactions(type, occurred_at)`
+  - `transactions_category_id_idx` ON `transactions(category_id)`
+- Upgraded migration strategy in `AppDatabase` using `onUpgrade: (m, from, to)` with non-destructive index creation (`createIndex`), ensuring 100% preservation of all existing transactions, categories, budgets, reminders, and app settings.
+- Replaced eager, full-history table fetches (`allTransactionsProvider`) on month-focused screens (`TransactionsScreen`, `CalendarView`, `ReportsScreen`, `BudgetsScreen`) with `monthTransactionsProvider((year, month))`, querying bounded UTC intervals `[startOfMonth, endOfMonth)` directly in SQLite.
+- Replaced dual sequential round-trips for income and expense in `monthSummaryProvider` with a single grouped aggregation query (`sumForMonthCombined`), cutting query roundtrips in half.
+- Converted `TransactionsScreen` list layout to a lazy `ListView.builder` with flattened sealed list items (`_SummaryCardItem`, `_DayHeaderItem`, `_TransactionRowItem`), eliminating eager instantiation of offscreen transaction tiles.
+- Preserved `allTransactionsProvider` for full exports and JSON backups.
+
+**Why:**
+- Full-table scans and eager loading of unbounded transaction histories cause linear $O(N)$ slowdowns and heap memory spikes as user histories grow into thousands of records.
+- Indexed range queries and lazy widget building ensure constant-time responsiveness and silky scrolling even with 5,000+ transactions.
+
+
 

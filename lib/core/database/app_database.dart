@@ -19,7 +19,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -29,6 +29,14 @@ class AppDatabase extends _$AppDatabase {
       await into(
         appSettings,
       ).insert(AppSettingsCompanion.insert(key: 'currency_code', value: 'LKR'));
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from < 2) {
+        // Create indexes on Transactions table added in schema v2.
+        await m.createIndex(transactionsOccurredAtIdx);
+        await m.createIndex(transactionsTypeOccurredAtIdx);
+        await m.createIndex(transactionsCategoryIdIdx);
+      }
     },
     beforeOpen: (details) async {
       // Repair any transaction rows that have ISO-text date columns written by

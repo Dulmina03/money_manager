@@ -15,6 +15,12 @@ class Categories extends Table {
 }
 
 /// Financial transaction stored with integer minor units.
+@TableIndex(name: 'transactions_occurred_at_idx', columns: {#occurredAt})
+@TableIndex(
+  name: 'transactions_type_occurred_at_idx',
+  columns: {#type, #occurredAt},
+)
+@TableIndex(name: 'transactions_category_id_idx', columns: {#categoryId})
 class Transactions extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get amountMinor => integer()();

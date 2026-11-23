@@ -17,6 +17,16 @@ final allTransactionsProvider = StreamProvider<List<Transaction>>((ref) {
   return ref.watch(transactionRepositoryProvider).watchFiltered();
 });
 
+final monthTransactionsProvider =
+    StreamProvider.family<List<Transaction>, ({int year, int month})>((
+      ref,
+      key,
+    ) {
+      return ref
+          .watch(transactionRepositoryProvider)
+          .watchForMonth(year: key.year, month: key.month);
+    });
+
 class MonthSummary {
   const MonthSummary({required this.income, required this.expense});
 
@@ -33,15 +43,9 @@ final monthSummaryProvider =
       key,
     ) async {
       final repo = ref.watch(transactionRepositoryProvider);
-      final income = await repo.sumForMonth(
+      final totals = await repo.sumForMonthCombined(
         year: key.year,
         month: key.month,
-        type: 'income',
       );
-      final expense = await repo.sumForMonth(
-        year: key.year,
-        month: key.month,
-        type: 'expense',
-      );
-      return MonthSummary(income: income, expense: expense);
+      return MonthSummary(income: totals.income, expense: totals.expense);
     });

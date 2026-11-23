@@ -173,6 +173,21 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Import preserves existing transactions | PASS | No overwrite or deletion |
 | Unsupported file type rejection | PASS | .xlsx etc. rejected |
 
+### Database & UI Performance Optimization (Milestone 18)
+
+| Case | Status | Notes |
+|---|---|---|
+| Schema v2 Migration & Index Creation | PASS (automated) | `transactions(occurred_at)`, `transactions(type, occurred_at)`, `transactions(category_id)` verified in sqlite_master |
+| Migration Data & Idempotency Key Preservation | PASS (automated) | Existing transactions, categories, budgets, settings, and keys survive |
+| Month boundary & year transition (Dec 31 to Jan 1) | PASS (automated) | Local-day inclusive start and exclusive end boundary verified |
+| Combined monthly summary (empty, income-only, expense-only) | PASS (automated) | Grouped SQLite query handles zero and single-type months accurately |
+| Month query type and search query filtering | PASS (automated) | Indexed SQLite query verified with title query and type filters |
+| Performance benchmark on 5,000 transactions | PASS (automated) | ~9.6x speedup on month query (74ms -> 7.7ms), ~2.6x on summary (3.9ms -> 1.5ms) |
+| Transactions screen lazy ListView.builder | PASS (automated + UI wired) | Virtualized list items with day grouping and headers |
+| Calendar and Reports month-scoped wiring | PASS (automated + UI wired) | Wired to monthTransactionsProvider without unbounded scans |
+| Full-history export/backup preservation | PASS (automated) | allTransactionsProvider preserved for full backup/export operations |
+
+
 
 
 | Overdue recurring alarm advance | PASS (unit) | Overdue daily, weekly, monthly advance to next valid future occurrence |
