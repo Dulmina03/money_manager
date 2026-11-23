@@ -237,14 +237,20 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                   bottom: AppSpacing.lg,
                                 ),
                                 child: AppCard(
+                                  color: AppColors.lavenderSurface,
                                   child: Row(
                                     children: [
                                       Expanded(
                                         child: _MonthStat(
                                           label: 'Income',
                                           value: income.format(),
-                                          color: AppColors.mint,
+                                          color: const Color(0xFF0D9488),
                                         ),
+                                      ),
+                                      Container(
+                                        height: 36,
+                                        width: 1,
+                                        color: AppColors.border,
                                       ),
                                       Expanded(
                                         child: _MonthStat(
@@ -252,6 +258,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                           value: expense.format(),
                                           color: AppColors.expense,
                                         ),
+                                      ),
+                                      Container(
+                                        height: 36,
+                                        width: 1,
+                                        color: AppColors.border,
                                       ),
                                       Expanded(
                                         child: _MonthStat(

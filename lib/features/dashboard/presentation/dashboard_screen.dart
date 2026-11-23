@@ -94,17 +94,68 @@ class DashboardScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         AppCard(
+                          color: AppColors.card,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Remaining',
-                                style: Theme.of(context).textTheme.labelMedium,
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Remaining',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium
+                                        ?.copyWith(
+                                          color: AppColors.textSecondary,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.sm,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: summary.balance.isNegative
+                                          ? AppColors.roseSurface
+                                          : AppColors.mintSurface,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: summary.balance.isNegative
+                                            ? AppColors.expense.withValues(
+                                                alpha: 0.3,
+                                              )
+                                            : AppColors.mint.withValues(
+                                                alpha: 0.3,
+                                              ),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      summary.balance.isNegative
+                                          ? 'Deficit'
+                                          : 'On Track',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: summary.balance.isNegative
+                                            ? AppColors.expense
+                                            : const Color(0xFF0D9488),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: AppSpacing.xs),
                               Text(
                                 summary.balance.format(),
-                                style: Theme.of(context).textTheme.displaySmall,
+                                style: Theme.of(context).textTheme.displaySmall
+                                    ?.copyWith(
+                                      color: summary.balance.isNegative
+                                          ? AppColors.expense
+                                          : AppColors.textPrimary,
+                                    ),
                               ),
                               const SizedBox(height: AppSpacing.md),
                               Text(
@@ -288,15 +339,35 @@ class _ForecastCard extends StatelessWidget {
     );
 
     return AppCard(
-      color: AppColors.lavender.withValues(alpha: 0.35),
+      color: AppColors.lavenderSurface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Month-end estimate',
-            style: Theme.of(context).textTheme.titleSmall,
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: AppColors.lavender.withValues(alpha: 0.8),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.trending_up_rounded,
+                  size: 16,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                'Month-end estimate',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             forecast?.estimatedMonthEndExpense.format() ?? '—',
             style: Theme.of(context).textTheme.headlineSmall,
@@ -331,25 +402,34 @@ class _SummaryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isIncome = color == AppColors.mint;
     return AppCard(
+      color: isIncome ? AppColors.mintSurface : AppColors.roseSurface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: Theme.of(context).textTheme.labelMedium),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               Container(
-                width: 24,
-                height: 24,
+                width: 26,
+                height: 26,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.18),
+                  color: isIncome
+                      ? AppColors.mint.withValues(alpha: 0.35)
+                      : AppColors.expense.withValues(alpha: 0.25),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   isIncome
                       ? Icons.arrow_downward_rounded
                       : Icons.arrow_upward_rounded,
-                  size: 14,
+                  size: 15,
                   color: isIncome ? const Color(0xFF0D9488) : AppColors.expense,
                 ),
               ),
@@ -359,6 +439,7 @@ class _SummaryTile extends StatelessWidget {
           Text(
             value,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
               color: isIncome ? const Color(0xFF0D9488) : AppColors.expense,
             ),
           ),

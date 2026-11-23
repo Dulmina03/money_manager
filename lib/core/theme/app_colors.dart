@@ -19,4 +19,10 @@ abstract final class AppColors {
   static const Color income = mint;
   static const Color onPrimary = Color(0xFFFFFFFF);
   static const Color progressTrack = Color(0xFFEDE9FE);
+
+  /// Elevated pastel tint surfaces for card headers and subtle badges.
+  static const Color lavenderSurface = Color(0xFFF3EEFD);
+  static const Color mintSurface = Color(0xFFE8FAF5);
+  static const Color roseSurface = Color(0xFFFDF0F4);
+  static const Color textTertiary = Color(0xFF9E9DB2);
 }
