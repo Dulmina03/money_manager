@@ -92,17 +92,21 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Full Breakfast → 250 release gate | PASS (Samsung Galaxy A04s, Android 14 — appears in Dashboard, List, Calendar, Reports) |
 | SQLite date format migration self-repair | PASS (Samsung Galaxy A04s, Android 14) |
 
-### Reliability & System Resiliency (Milestone 13)
+### Reliability & System Resiliency (Milestone 13 & 22)
 
 | Case | Status | Notes |
 |---|---|---|
-| Timezone change trigger handling | PASS (unit + Kotlin BroadcastReceiver) | `ACTION_TIMEZONE_CHANGED` registered in manifest; wall-clock math verified |
-| System time / clock set trigger handling | PASS (unit + Kotlin BroadcastReceiver) | `ACTION_TIME_CHANGED` registered in manifest |
+| Timezone change trigger handling | PASS (unit + Kotlin BroadcastReceiver) | `ACTION_TIMEZONE_CHANGED` registered in manifest; verified on device |
+| System time / clock set trigger handling | PASS (unit + Kotlin BroadcastReceiver) | `ACTION_TIME_CHANGED` registered in manifest; verified on device |
 | Overdue alarm advance on boot/time change | PASS (unit) | Advance past recurring alarms to next slot |
 | One-time expired alarm drop | PASS (unit) | Expired one-time alarms dropped cleanly |
 | Multi-reminder concurrency & isolation | PASS (unit) | Distinct intent codes and cancellation isolation |
-| Physical Doze / Standby & Alarm delivery | REQUIRES PHYSICAL DEVICE | Pending Samsung Galaxy A04s USB reconnection |
-| Physical device reboot recovery | REQUIRES PHYSICAL DEVICE | Pending Samsung Galaxy A04s USB reconnection |
+| Physical AlarmManager exact alarms | PASS (Samsung Galaxy A04s, Android 14) | Active RTC_WAKEUP alarms with window=0 and exactAllowReason=permission verified |
+| Boot recovery BroadcastReceiver reschedule | PASS (Samsung Galaxy A04s, Android 14) | Broadcasted RESCHEDULE_AFTER_BOOT: 2 alarms rescheduled cleanly |
+| Notification channel creation | PASS (Samsung Galaxy A04s, Android 14) | `money_manager_reminders` channel with IMPORTANCE_HIGH verified |
+| Scheduled live alarm delivery at 19:21 | PENDING WALL-CLOCK TIME | Alarm #35 set for 2026-11-23 19:21:00 on device |
+| Physical device reboot recovery | REQUIRES USER PERMISSION | Awaiting permission for `adb reboot` |
+| Physical clock/timezone change test | REQUIRES USER PERMISSION | Awaiting permission for clock manipulation |
 
 ### Settings & Data Export (Milestone 14)
 

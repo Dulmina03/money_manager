@@ -4,21 +4,21 @@ Last updated: 2026-11-23
 
 ## Current milestone
 
-**Milestone 21 — Deep Startup & Navigation Performance Optimisation (COMPLETE — Physical Device Verified)**
-- **Startup Investigation & Profiling on Physical Device (Samsung Galaxy A04s, Android 14, Exynos 850)**:
-  - Debug cold launch baseline: Dart VM JIT compilation, Vulkan validation layer, and engine setup accounted for ~12–14s on Debug builds.
-  - Release AOT cold launch: Total time 767–857 ms (Median: ~836 ms), first frame rendered at 195–214 ms, dashboard data ready at 465–482 ms.
-  - Profile AOT cold launch: Total first frame 365–407 ms (Median: ~405 ms), dashboard data ready at 628–835 ms.
-- **Tab Switching & Navigation Optimization**:
-  - Implemented `monthlyReportSummaryProvider` family provider with Riverpod caching/memoization to prevent expensive category breakdown and chart calculations on the UI thread during navigation.
-  - Pre-warmed `monthTransactionsProvider` for the current month concurrently in `bootstrap.dart` alongside `allCategoriesProvider`, `monthSummaryProvider`, and `recentTransactionsProvider`.
-  - Switched ReportsScreen to consume the cached `monthlyReportSummaryProvider`, eliminating duplicate re-computations when navigating across tabs.
-  - Verified instant, smooth tab navigation on device across Home, Transactions, Reports, and More.
-- **Quality & Test Verification**:
-  - `dart format` clean (0 changes).
-  - `flutter analyze` 0 issues.
-  - `flutter test` all 137 tests pass.
-  - Debug, Profile, and Release APK builds verified on physical Samsung Galaxy A04s.
+**Milestone 22 — Android Reminder Reliability Verification (IN PROGRESS — Automated Tests & Safe Device Verification Completed)**
+- **Automated Verification**:
+  - Executed all 50 reminder recurrence and scheduler unit tests (`test/features/reminders/recurrence_test.dart` and `android_reminder_scheduler_test.dart`). All pass.
+  - Verified edge cases: month boundaries, leap years (Feb 29 vs non-leap Feb 28), missing day 31 month skip, malformed JSON recovery, and multi-reminder isolation.
+  - Overall test suite: 137 tests passing, `flutter analyze` 0 issues, `dart format` clean.
+- **Physical Device Inspection (Samsung Galaxy A04s, Android 14)**:
+  - Inspected active native AlarmManager state via `dumpsys alarm`: 2 active `RTC_WAKEUP` alarms registered (`tag=*walarm*:com.dulmina.moneymanager.action.REMINDER_FIRE`) with `window=0`, `exactAllowReason=permission`, and target times `2026-11-23 19:21:00` and `2026-11-24 09:00:00`.
+  - Verified `SCHEDULE_EXACT_ALARM` appop is `allow`.
+  - Verified `POST_NOTIFICATIONS` runtime permission is granted.
+  - Verified notification channel `money_manager_reminders` ("Spending reminders") exists with `IMPORTANCE_HIGH`.
+  - Tested `BootCompletedReceiver`: Dispatched `com.dulmina.moneymanager.action.RESCHEDULE_AFTER_BOOT`; receiver woke and rescheduled all 2 alarms from persistent store within 19ms.
+- **Pending Physical Tests (Awaiting User Authorization)**:
+  - Device reboot recovery (`adb reboot`).
+  - Device clock / timezone change recovery (`cmd alarm set-time` / `settings put global auto_time 0`).
+  - Natural wall-clock firing of scheduled alarm #35 at 19:21:00.
 
 ## Completed milestones
 
