@@ -108,7 +108,7 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Physical device reboot recovery | REQUIRES USER PERMISSION | Awaiting permission for `adb reboot` |
 | Physical clock/timezone change test | REQUIRES USER PERMISSION | Awaiting permission for clock manipulation |
 
-### Settings & Data Export (Milestone 14)
+### Settings & Data Export (Milestone 14 & 23)
 
 | Case | Status | Notes |
 |---|---|---|
@@ -117,9 +117,11 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Empty CSV export | PASS (unit) | Generates header without errors |
 | JSON backup creation | PASS (unit) | Full schema export (categories, txns, budgets, reminders, settings) |
 | JSON validation & error handling | PASS (unit) | Corrupt JSON, unsupported version, and non-LKR rejected |
-| JSON restore (Replace mode) | PASS (unit) | Wipes and restores complete database state |
-| JSON restore (Merge mode) | PASS (unit) | Deduplicates categories and transactions by key |
-| JSON restore atomicity & data protection | PASS (unit) | Single DB transaction rollback on failure |
+| JSON restore (Replace mode) | PASS (isolated DB test) | Wipes and restores complete database state with FK re-mapping |
+| JSON restore (Merge mode) | PASS (isolated DB test) | Deduplicates categories and transactions by key |
+| JSON restore atomicity & data protection | PASS (isolated DB test) | Single DB transaction rollback on failure protects data |
+| Relational graph integrity (categories+txns+budgets+reminders+settings) | PASS (isolated DB test) | Preserves custom emojis, minor units, UTC dates, and settings |
+| Currency protection during restore | PASS (isolated DB test) | Setting restore cannot override permanent LKR currency code |
 | Notification permission check & guidance | PASS (unit + UI) | Displays actual status for notifications and exact alarms |
 
 ### Android Release Preparation (Milestone 15)

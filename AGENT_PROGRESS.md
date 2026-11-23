@@ -4,21 +4,24 @@ Last updated: 2026-11-23
 
 ## Current milestone
 
-**Milestone 22 — Android Reminder Reliability Verification (IN PROGRESS — Automated Tests & Safe Device Verification Completed)**
-- **Automated Verification**:
-  - Executed all 50 reminder recurrence and scheduler unit tests (`test/features/reminders/recurrence_test.dart` and `android_reminder_scheduler_test.dart`). All pass.
-  - Verified edge cases: month boundaries, leap years (Feb 29 vs non-leap Feb 28), missing day 31 month skip, malformed JSON recovery, and multi-reminder isolation.
-  - Overall test suite: 137 tests passing, `flutter analyze` 0 issues, `dart format` clean.
-- **Physical Device Inspection (Samsung Galaxy A04s, Android 14)**:
-  - Inspected active native AlarmManager state via `dumpsys alarm`: 2 active `RTC_WAKEUP` alarms registered (`tag=*walarm*:com.dulmina.moneymanager.action.REMINDER_FIRE`) with `window=0`, `exactAllowReason=permission`, and target times `2026-11-23 19:21:00` and `2026-11-24 09:00:00`.
-  - Verified `SCHEDULE_EXACT_ALARM` appop is `allow`.
-  - Verified `POST_NOTIFICATIONS` runtime permission is granted.
-  - Verified notification channel `money_manager_reminders` ("Spending reminders") exists with `IMPORTANCE_HIGH`.
-  - Tested `BootCompletedReceiver`: Dispatched `com.dulmina.moneymanager.action.RESCHEDULE_AFTER_BOOT`; receiver woke and rescheduled all 2 alarms from persistent store within 19ms.
-- **Pending Physical Tests (Awaiting User Authorization)**:
-  - Device reboot recovery (`adb reboot`).
-  - Device clock / timezone change recovery (`cmd alarm set-time` / `settings put global auto_time 0`).
-  - Natural wall-clock firing of scheduled alarm #35 at 19:21:00.
+**Milestone 23 — Backup & Restore Verification (COMPLETE — Isolated DB, Automated Suite & Build Verified)**
+- **Backup & Restore Deep Verification (`test/features/settings/backup_restore_deep_verification_test.dart`)**:
+  - Verified full relational graph persistence in JSON: categories (including emoji characters like `🍜 Ramen & Dining` and colors), transactions (amounts in minor units, dates in UTC, idempotency keys), budgets (category and monthly), reminders (recurrence types/JSON), and app settings.
+  - Verified Replace mode: restores cleanly on fresh or existing databases with exact foreign key mapping.
+  - Verified Merge mode: deduplicates categories by name/kind and transactions by idempotency key without duplicate creation.
+  - Verified Atomicity: syntax errors or corrupt dates in backup trigger complete transaction rollback, leaving existing user data intact.
+  - Verified Currency Integrity: non-LKR currency backups rejected with `BackupValidationException`; app setting restore cannot overwrite permanent LKR currency.
+- **Export & Import Suite Verification (`test/features/import/import_service_test.dart` & `export_and_backup_test.dart`)**:
+  - CSV export generates RFC 4180 escaped text with headers and exact LKR decimal formatting.
+  - CSV/JSON/XLSX imports verified: 461-row Excel workbook (`01-01-2026_31-12-2026.xlsx`), duplicate detection, and invalid row isolation all pass.
+- **Device & Financial Data Safety**:
+  - Non-destructive status check on Samsung Galaxy A04s confirmed release build v1.0.0 is intact.
+  - No real user financial data was overwritten, cleared, or replaced.
+- **Test Suite & Build Results**:
+  - `dart format` clean (0 files changed).
+  - `flutter analyze` 0 issues found.
+  - `flutter test` all 140 tests pass.
+  - Both `flutter build apk --debug` and `flutter build apk --release` compiled successfully.
 
 ## Completed milestones
 
