@@ -50,17 +50,19 @@ Last updated: 2026-11-20
 | 16 Transaction Improvements & Data Import | DONE | Transaction delete, optional title, fresh category selector, form reorder, CSV/JSON import with LKR enforcement, duplicate detection, atomic insert, restore backup tile, GoRouter import route. Merged to `dev`. |
 | 17 UI & Transaction Refinements | DONE | App launcher icon redesign, optional titles schema relax, category descriptions, settings cleanup. Merged to `dev`. |
 | 18 Database & UI Performance Optimization | DONE | Drift schema v2 with indexes on occurredAt/type/categoryId, month-scoped query & provider, single-query grouped month summary, lazy ListView.builder. Merged to `dev`. |
+| 19 Full UI Design Refinement | DONE | Applied balanced Light Purple & Mint palette with lavenderSurface/mintSurface/roseSurface tints, elevated dialogs, refined cards, chips, badges, and comparison headers across all major screens. Merged to `dev`. |
 
 ## Performance & Reliability Tracking
 - **Cold start optimization**: Bootstrap renders UI immediately; background reconciliation and alarm resync run concurrently in non-blocking microtask.
 - **Database aggregation**: `sumForMonthCombined` executes a single grouped SQLite query with native SUM aggregations, cutting monthly summary queries from 2 to 1 and eliminating heap row allocations.
 - **Indexed Range Queries**: Schema v2 adds compound and single-column SQLite indexes on `transactions(occurred_at)`, `transactions(type, occurred_at)`, and `transactions(category_id)`. Measured query execution speedup on 5,000 transactions: ~9.6x (74.08ms down to 7.72ms).
+- **UI Design Balance**: Rebalanced contrast across Dashboard, Transactions, Reports, Budgets, Reminders, and Add/Edit screens to eliminate purple/white saturation and introduce pastel surfaces.
 - **Lazy UI Virtualization**: `TransactionsScreen` virtualizes month transactions via `ListView.builder` across day-grouped headers and transaction tiles.
 - **Physical Reliability Follow-up**: Samsung Galaxy A04s physical reliability tests (Doze, reboot broadcast) remain noted as pending reconnection.
 
 ## Git state
 
-- Current branch: `perf/18-database-and-ui-optimization`
+- Current branch: `feat/19-full-ui-design-refinement`
 - Merging to `dev`
 - Next milestone: iOS Preparation
 
@@ -70,8 +72,9 @@ Last updated: 2026-11-20
 |---|---|---|
 | `dart format` | PASS | Clean, 0 changes |
 | `flutter analyze` | PASS | 0 issues |
-| `flutter test` | PASS | 136 tests passed (including schema v2 migration, 5,000 transaction benchmarks, and month boundary tests) |
+| `flutter test` | PASS | 136 tests passed |
 | `flutter build apk --debug` | PASS | Debug APK generated |
+
 
 
 ## External blockers

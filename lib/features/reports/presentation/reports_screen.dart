@@ -104,15 +104,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               AppCard(
+                color: AppColors.lavenderSurface,
                 child: Row(
                   children: [
                     Expanded(
                       child: _CompareStat(
                         label: 'Income',
                         value: summary.income.format(),
-                        color: AppColors.mint,
+                        color: const Color(0xFF0D9488),
                       ),
                     ),
+                    Container(height: 36, width: 1, color: AppColors.border),
                     Expanded(
                       child: _CompareStat(
                         label: 'Expenses',
@@ -120,6 +122,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                         color: AppColors.expense,
                       ),
                     ),
+                    Container(height: 36, width: 1, color: AppColors.border),
                     Expanded(
                       child: _CompareStat(
                         label: 'Net',
@@ -134,15 +137,36 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               AppCard(
-                color: AppColors.lavender.withValues(alpha: 0.35),
+                color: AppColors.mintSurface,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Expected monthly total',
-                      style: Theme.of(context).textTheme.titleSmall,
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: AppColors.mint.withValues(alpha: 0.4),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(
+                            Icons.auto_graph_rounded,
+                            size: 16,
+                            color: Color(0xFF0D9488),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          'Expected monthly total',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                color: const Color(0xFF0D9488),
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.xs),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       forecast?.estimatedMonthEndExpense.format() ?? '—',
                       style: Theme.of(context).textTheme.headlineSmall,

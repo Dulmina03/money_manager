@@ -187,6 +187,20 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Calendar and Reports month-scoped wiring | PASS (automated + UI wired) | Wired to monthTransactionsProvider without unbounded scans |
 | Full-history export/backup preservation | PASS (automated) | allTransactionsProvider preserved for full backup/export operations |
 
+### Full UI Design Refinement (Milestone 19)
+
+| Case | Status | Notes |
+|---|---|---|
+| Light Purple & Mint theme tokens | PASS (code verified) | LavenderSurface, mintSurface, roseSurface tints applied |
+| Dashboard balance & forecast cards | PASS (code verified) | Replaced plain white and heavy purple with pastel surfaces & status badge |
+| Transactions screen month summary card | PASS (code verified) | Elevated lavender surface with vertical dividers |
+| Reports summary & forecast card | PASS (code verified) | Pastel comparison tiles and mint auto_graph forecast banner |
+| Dialog & Card theme elevation | PASS (code verified) | Rounded 16px borders with soft shadows |
+| Complete automated suite pass | PASS (automated) | 136/136 tests pass |
+| Android debug APK compilation | PASS (automated) | Debug APK built cleanly |
+| Samsung Galaxy A04s visual review | REQUIRES PHYSICAL DEVICE | Pending physical device connection / screenshot review |
+
+
 
 
 
