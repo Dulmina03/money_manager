@@ -3,17 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../calendar/domain/calendar_math.dart';
-import '../../categories/data/category_providers.dart';
 import '../../forecast/domain/month_end_forecast.dart';
-import '../../transactions/data/transaction_providers.dart';
-import '../domain/report_breakdown.dart';
+import '../data/report_providers.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -39,35 +36,19 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final txAsync = ref.watch(
-      monthTransactionsProvider((year: _month.year, month: _month.month)),
+    final reportAsync = ref.watch(
+      monthlyReportSummaryProvider((year: _month.year, month: _month.month)),
     );
-    final expenseCats = ref.watch(expenseCategoriesProvider);
-    final incomeCats = ref.watch(incomeCategoriesProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Reports')),
-      body: txAsync.when(
+      body: reportAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => EmptyState(
           title: 'Could not load reports',
           message: error.toString(),
         ),
-        data: (monthTx) {
-          final categoriesById = <int, Category>{};
-          for (final c in expenseCats.value ?? const <Category>[]) {
-            categoriesById[c.id] = c;
-          }
-          for (final c in incomeCats.value ?? const <Category>[]) {
-            categoriesById[c.id] = c;
-          }
-          // Include archived categories referenced by history.
-          // (Active lists may omit them; names fall back to Unknown until loaded.)
-
-          final summary = buildReportSummary(
-            transactions: monthTx,
-            categoriesById: categoriesById,
-          );
+        data: (summary) {
           final breakdown = _tab == 0
               ? summary.expenseBreakdown
               : summary.incomeBreakdown;
