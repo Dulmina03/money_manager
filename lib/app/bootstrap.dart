@@ -16,11 +16,12 @@ Future<void> bootstrap() async {
 
   final container = ProviderContainer();
 
-  // Concurrently warm up database connection and initial dashboard queries
+  // Concurrently warm up database connection and initial tab queries
   final now = DateTime.now();
   container.read(allCategoriesProvider);
   container.read(monthSummaryProvider((year: now.year, month: now.month)));
   container.read(recentTransactionsProvider);
+  container.read(monthTransactionsProvider((year: now.year, month: now.month)));
 
   StartupTracker.mark('BEFORE_RUN_APP');
   // Run UI initialization immediately so the app frame renders without waiting
