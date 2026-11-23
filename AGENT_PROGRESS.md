@@ -48,16 +48,20 @@ Last updated: 2026-11-20
 | 14 Settings & Export | DONE | Permanent LKR currency, RFC 4180 CSV export, atomic JSON backup & restore (replace/merge), notification status help. Merged to `dev`. |
 | 15 Android Release Preparation | DONE | Purple & Mint launcher icon, secure signing config, R8/ProGuard rules, release APK compiled. Merged to `dev`. |
 | 16 Transaction Improvements & Data Import | DONE | Transaction delete, optional title, fresh category selector, form reorder, CSV/JSON import with LKR enforcement, duplicate detection, atomic insert, restore backup tile, GoRouter import route. Merged to `dev`. |
+| 17 UI & Transaction Refinements | DONE | App launcher icon redesign, optional titles schema relax, category descriptions, settings cleanup. Merged to `dev`. |
+| 18 Database & UI Performance Optimization | DONE | Drift schema v2 with indexes on occurredAt/type/categoryId, month-scoped query & provider, single-query grouped month summary, lazy ListView.builder. Merged to `dev`. |
 
 ## Performance & Reliability Tracking
 - **Cold start optimization**: Bootstrap renders UI immediately; background reconciliation and alarm resync run concurrently in non-blocking microtask.
-- **Database aggregation**: `sumForMonth` optimized to native SQLite SUM queries (`selectOnly()..addColumns([amountMinor.sum()])`), eliminating O(N) model allocation in Dart heap.
+- **Database aggregation**: `sumForMonthCombined` executes a single grouped SQLite query with native SUM aggregations, cutting monthly summary queries from 2 to 1 and eliminating heap row allocations.
+- **Indexed Range Queries**: Schema v2 adds compound and single-column SQLite indexes on `transactions(occurred_at)`, `transactions(type, occurred_at)`, and `transactions(category_id)`. Measured query execution speedup on 5,000 transactions: ~9.6x (74.08ms down to 7.72ms).
+- **Lazy UI Virtualization**: `TransactionsScreen` virtualizes month transactions via `ListView.builder` across day-grouped headers and transaction tiles.
 - **Physical Reliability Follow-up**: Samsung Galaxy A04s physical reliability tests (Doze, reboot broadcast) remain noted as pending reconnection.
 
 ## Git state
 
-- Current branch: `dev`
-- Feature branch `feat/16-transaction-ui-improvements` merged into `dev`
+- Current branch: `perf/18-database-and-ui-optimization`
+- Merging to `dev`
 - Next milestone: iOS Preparation
 
 ## Test results (executed)
@@ -66,8 +70,9 @@ Last updated: 2026-11-20
 |---|---|---|
 | `dart format` | PASS | Clean, 0 changes |
 | `flutter analyze` | PASS | 0 issues |
-| `flutter test` | PASS | 129 tests passed (including XLSX, CSV, JSON, and preservation tests) |
+| `flutter test` | PASS | 136 tests passed (including schema v2 migration, 5,000 transaction benchmarks, and month boundary tests) |
 | `flutter build apk --debug` | PASS | Debug APK generated |
+
 
 ## External blockers
 

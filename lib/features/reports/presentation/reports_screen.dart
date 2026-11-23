@@ -13,7 +13,6 @@ import '../../calendar/domain/calendar_math.dart';
 import '../../categories/data/category_providers.dart';
 import '../../forecast/domain/month_end_forecast.dart';
 import '../../transactions/data/transaction_providers.dart';
-import '../../transactions/domain/transaction_grouping.dart';
 import '../domain/report_breakdown.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
@@ -40,7 +39,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final txAsync = ref.watch(allTransactionsProvider);
+    final txAsync = ref.watch(
+      monthTransactionsProvider((year: _month.year, month: _month.month)),
+    );
     final expenseCats = ref.watch(expenseCategoriesProvider);
     final incomeCats = ref.watch(incomeCategoriesProvider);
 
@@ -52,13 +53,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           title: 'Could not load reports',
           message: error.toString(),
         ),
-        data: (allTx) {
-          final monthTx = filterTransactions(
-            transactions: allTx,
-            year: _month.year,
-            month: _month.month,
-          );
-
+        data: (monthTx) {
           final categoriesById = <int, Category>{};
           for (final c in expenseCats.value ?? const <Category>[]) {
             categoriesById[c.id] = c;

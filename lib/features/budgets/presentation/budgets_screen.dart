@@ -120,7 +120,9 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
     final budgetsAsync = ref.watch(
       monthBudgetsProvider((year: _month.year, month: _month.month)),
     );
-    final txAsync = ref.watch(allTransactionsProvider);
+    final txAsync = ref.watch(
+      monthTransactionsProvider((year: _month.year, month: _month.month)),
+    );
     final categoriesAsync = ref.watch(expenseCategoriesProvider);
 
     return Scaffold(
@@ -155,12 +157,10 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
               return txAsync.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => Text(e.toString()),
-                data: (allTx) {
+                data: (allMonthTx) {
                   final monthTx = filterTransactions(
-                    transactions: allTx,
+                    transactions: allMonthTx,
                     type: 'expense',
-                    year: _month.year,
-                    month: _month.month,
                   );
                   final totalSpent = sumByType(monthTx, 'expense');
                   final monthly = budgets

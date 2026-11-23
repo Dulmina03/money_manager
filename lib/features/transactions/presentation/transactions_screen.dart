@@ -69,7 +69,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final asyncTx = ref.watch(allTransactionsProvider);
+    final asyncTx = ref.watch(
+      monthTransactionsProvider((year: _month.year, month: _month.month)),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Transactions')),
@@ -195,8 +197,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                         transactions: items,
                         type: _typeFilter,
                         titleQuery: _searchController.text,
-                        year: _month.year,
-                        month: _month.month,
                       );
                       final expense = sumByType(filtered, 'expense');
                       final income = sumByType(filtered, 'income');
@@ -210,86 +210,110 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                         );
                       }
 
-                      return ListView(
+                      // Flatten groups into list items for lazy ListView.builder:
+                      // Header (summary card) + Day Header or Transaction items.
+                      final listItems = <_ListItem>[const _SummaryCardItem()];
+                      for (final group in groups) {
+                        listItems.add(_DayHeaderItem(group: group));
+                        for (final tx in group.transactions) {
+                          listItems.add(_TransactionRowItem(transaction: tx));
+                        }
+                      }
+
+                      return ListView.builder(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.lg,
                           0,
                           AppSpacing.lg,
                           AppSpacing.xxxl,
                         ),
-                        children: [
-                          AppCard(
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: _MonthStat(
-                                    label: 'Income',
-                                    value: income.format(),
-                                    color: AppColors.mint,
-                                  ),
+                        itemCount: listItems.length,
+                        itemBuilder: (context, index) {
+                          final item = listItems[index];
+                          switch (item) {
+                            case _SummaryCardItem():
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.lg,
                                 ),
-                                Expanded(
-                                  child: _MonthStat(
-                                    label: 'Expenses',
-                                    value: expense.format(),
-                                    color: AppColors.expense,
-                                  ),
-                                ),
-                                Expanded(
-                                  child: _MonthStat(
-                                    label: 'Net',
-                                    value: Money.fromMinorUnits(
-                                      income.minorUnits - expense.minorUnits,
-                                    ).format(),
-                                    color:
-                                        (income.minorUnits >=
-                                            expense.minorUnits)
-                                        ? const Color(0xFF0D9488)
-                                        : AppColors.expense,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          for (final group in groups) ...[
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: AppSpacing.sm,
-                                top: AppSpacing.sm,
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      _dayLabel(group.day),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall,
-                                    ),
-                                  ),
-                                  Text(
-                                    group.expenseTotal.isZero
-                                        ? group.incomeTotal.format()
-                                        : '-${group.expenseTotal.format()}',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelMedium
-                                        ?.copyWith(
-                                          color: group.expenseTotal.isZero
-                                              ? AppColors.mint
+                                child: AppCard(
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: _MonthStat(
+                                          label: 'Income',
+                                          value: income.format(),
+                                          color: AppColors.mint,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: _MonthStat(
+                                          label: 'Expenses',
+                                          value: expense.format(),
+                                          color: AppColors.expense,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: _MonthStat(
+                                          label: 'Net',
+                                          value: Money.fromMinorUnits(
+                                            income.minorUnits -
+                                                expense.minorUnits,
+                                          ).format(),
+                                          color:
+                                              (income.minorUnits >=
+                                                  expense.minorUnits)
+                                              ? const Color(0xFF0D9488)
                                               : AppColors.expense,
                                         ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                            for (final tx in group.transactions) ...[
-                              _TransactionTile(transaction: tx),
-                              const SizedBox(height: AppSpacing.sm),
-                            ],
-                          ],
-                        ],
+                                ),
+                              );
+                            case _DayHeaderItem(:final group):
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.sm,
+                                  top: AppSpacing.sm,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        _dayLabel(group.day),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleSmall,
+                                      ),
+                                    ),
+                                    Text(
+                                      group.expenseTotal.isZero
+                                          ? group.incomeTotal.format()
+                                          : '-${group.expenseTotal.format()}',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelMedium
+                                          ?.copyWith(
+                                            color: group.expenseTotal.isZero
+                                                ? AppColors.mint
+                                                : AppColors.expense,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            case _TransactionRowItem(:final transaction):
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.sm,
+                                ),
+                                child: _TransactionTile(
+                                  transaction: transaction,
+                                ),
+                              );
+                          }
+                        },
                       );
                     },
                     loading: () =>
@@ -304,6 +328,24 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       ),
     );
   }
+}
+
+sealed class _ListItem {
+  const _ListItem();
+}
+
+class _SummaryCardItem extends _ListItem {
+  const _SummaryCardItem();
+}
+
+class _DayHeaderItem extends _ListItem {
+  const _DayHeaderItem({required this.group});
+  final TransactionDayGroup group;
+}
+
+class _TransactionRowItem extends _ListItem {
+  const _TransactionRowItem({required this.transaction});
+  final Transaction transaction;
 }
 
 class _MonthStat extends StatelessWidget {
