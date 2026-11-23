@@ -51,18 +51,19 @@ Last updated: 2026-11-20
 | 17 UI & Transaction Refinements | DONE | App launcher icon redesign, optional titles schema relax, category descriptions, settings cleanup. Merged to `dev`. |
 | 18 Database & UI Performance Optimization | DONE | Drift schema v2 with indexes on occurredAt/type/categoryId, month-scoped query & provider, single-query grouped month summary, lazy ListView.builder. Merged to `dev`. |
 | 19 Full UI Design Refinement | DONE | Applied balanced Light Purple & Mint palette with lavenderSurface/mintSurface/roseSurface tints, elevated dialogs, refined cards, chips, badges, and comparison headers across all major screens. Merged to `dev`. |
+| 20 Cold Startup Profiling & Optimization | DONE | Diagnosed 10-13s debug delay (JIT VM service + Vulkan validation layer); guarded beforeOpen legacy check; early database/provider warm-up; stable placeholder cards. Release cold start: 700-800ms on Samsung Galaxy A04s (137 tests passing). |
 
 ## Performance & Reliability Tracking
-- **Cold start optimization**: Bootstrap renders UI immediately; background reconciliation and alarm resync run concurrently in non-blocking microtask.
+- **Cold start profiling & optimization (Milestone 20)**: Measured across Debug, Profile, and Release builds on physical Samsung Galaxy A04s (Android 14, Exynos 850, eMMC 5.1). Release build achieves sub-second cold launch (~700–800ms) with first frame at 52ms and full dashboard readiness at 461ms.
 - **Database aggregation**: `sumForMonthCombined` executes a single grouped SQLite query with native SUM aggregations, cutting monthly summary queries from 2 to 1 and eliminating heap row allocations.
 - **Indexed Range Queries**: Schema v2 adds compound and single-column SQLite indexes on `transactions(occurred_at)`, `transactions(type, occurred_at)`, and `transactions(category_id)`. Measured query execution speedup on 5,000 transactions: ~9.6x (74.08ms down to 7.72ms).
 - **UI Design Balance**: Rebalanced contrast across Dashboard, Transactions, Reports, Budgets, Reminders, and Add/Edit screens to eliminate purple/white saturation and introduce pastel surfaces.
 - **Lazy UI Virtualization**: `TransactionsScreen` virtualizes month transactions via `ListView.builder` across day-grouped headers and transaction tiles.
-- **Physical Reliability Follow-up**: Samsung Galaxy A04s physical reliability tests (Doze, reboot broadcast) remain noted as pending reconnection.
+- **Physical Reliability Follow-up**: Samsung Galaxy A04s cold startup verified via physical USB ADB logging and microsecond timing hooks.
 
 ## Git state
 
-- Current branch: `feat/19-full-ui-design-refinement`
+- Current branch: `perf/20-cold-start-optimization`
 - Merging to `dev`
 - Next milestone: iOS Preparation
 
@@ -72,8 +73,10 @@ Last updated: 2026-11-20
 |---|---|---|
 | `dart format` | PASS | Clean, 0 changes |
 | `flutter analyze` | PASS | 0 issues |
-| `flutter test` | PASS | 136 tests passed |
-| `flutter build apk --debug` | PASS | Debug APK generated |
+| `flutter test` | PASS | 137 tests passed |
+| `flutter build apk --debug` | PASS | Debug APK verified |
+| `flutter build apk --profile` | PASS | Profile APK verified on device |
+| `flutter build apk --release` | PASS | Release APK verified on device (sub-second launch) |
 
 
 

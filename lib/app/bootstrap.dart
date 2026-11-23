@@ -1,15 +1,28 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/utilities/startup_tracker.dart';
+import '../features/categories/data/category_providers.dart';
 import '../features/reminders/data/reminder_providers.dart';
 import '../features/transactions/data/transaction_providers.dart';
 import 'app.dart';
 
 Future<void> bootstrap() async {
+  StartupTracker.mark('BOOTSTRAP_START');
   WidgetsFlutterBinding.ensureInitialized();
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    StartupTracker.mark('FIRST_FRAME');
+  });
 
   final container = ProviderContainer();
 
+  // Concurrently warm up database connection and initial dashboard queries
+  final now = DateTime.now();
+  container.read(allCategoriesProvider);
+  container.read(monthSummaryProvider((year: now.year, month: now.month)));
+  container.read(recentTransactionsProvider);
+
+  StartupTracker.mark('BEFORE_RUN_APP');
   // Run UI initialization immediately so the app frame renders without waiting
   // for asynchronous background alarms and pending notification reconciliation.
   runApp(
@@ -18,6 +31,7 @@ Future<void> bootstrap() async {
       child: const MoneyManagerApp(),
     ),
   );
+  StartupTracker.mark('AFTER_RUN_APP');
 
   // Background reconciliation runs concurrently without blocking first frame render:
   Future(() async {

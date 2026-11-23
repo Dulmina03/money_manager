@@ -293,5 +293,36 @@ void main() {
       print('Old summary (2 roundtrips): ${oldSumUs / 1000} ms');
       print('New summary (1 grouped query): ${newSumUs / 1000} ms');
     });
+
+    test('beforeOpen safely repairs legacy text dates if detected', () async {
+      final cats = await categoryRepo.getByKind('expense');
+      final catId = cats.first.id;
+
+      // Manually insert a row with typeof(occurred_at) == 'text'
+      await db.customStatement('''
+        INSERT INTO transactions (amount_minor, type, category_id, occurred_at, created_at, updated_at, title)
+        VALUES (1500, 'expense', $catId, '2026-06-15T10:00:00.000Z', '2026-06-15T10:00:00.000Z', '2026-06-15T10:00:00.000Z', 'Legacy Text Date')
+      ''');
+
+      // Verify typeof is 'text'
+      final rawCheck = await db
+          .customSelect(
+            "SELECT typeof(occurred_at) AS dt_type FROM transactions WHERE title = 'Legacy Text Date'",
+          )
+          .getSingle();
+      expect(rawCheck.read<String>('dt_type'), 'text');
+
+      // Trigger beforeOpen logic with details wasCreated = false
+      await db.migration.beforeOpen!(OpeningDetails(2, 2));
+
+      // Verify typeof is now 'integer'
+      final afterCheck = await db
+          .customSelect(
+            "SELECT typeof(occurred_at) AS dt_type, occurred_at FROM transactions WHERE title = 'Legacy Text Date'",
+          )
+          .getSingle();
+      expect(afterCheck.read<String>('dt_type'), 'integer');
+      expect(afterCheck.read<int>('occurred_at'), isPositive);
+    });
   });
 }
