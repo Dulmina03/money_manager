@@ -40,16 +40,24 @@ class AppDatabase extends _$AppDatabase {
     },
     beforeOpen: (details) async {
       // Repair any transaction rows that have ISO-text date columns written by
-      // the native Kotlin NotificationExpenseStore before the fix.  Drift
+      // the native Kotlin NotificationExpenseStore before the fix. Drift
       // stores DateTimes as Unix-seconds integers (storeDateTimeAsText=false),
       // so text values would cause FormatException on read.
-      await customStatement('''
-        UPDATE transactions
-        SET occurred_at = CAST(strftime('%s', occurred_at) AS INTEGER),
-            created_at  = CAST(strftime('%s', created_at)  AS INTEGER),
-            updated_at  = CAST(strftime('%s', updated_at)  AS INTEGER)
-        WHERE typeof(occurred_at) = 'text'
-      ''');
+      // Avoid table scans and write locks on newly created or clean databases.
+      if (!details.wasCreated) {
+        final legacyRows = await customSelect(
+          "SELECT 1 FROM transactions WHERE typeof(occurred_at) = 'text' LIMIT 1",
+        ).get();
+        if (legacyRows.isNotEmpty) {
+          await customStatement('''
+            UPDATE transactions
+            SET occurred_at = CAST(strftime('%s', occurred_at) AS INTEGER),
+                created_at  = CAST(strftime('%s', created_at)  AS INTEGER),
+                updated_at  = CAST(strftime('%s', updated_at)  AS INTEGER)
+            WHERE typeof(occurred_at) = 'text'
+          ''');
+        }
+      }
     },
   );
 

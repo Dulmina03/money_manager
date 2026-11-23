@@ -220,9 +220,11 @@ Statuses: `PASS` | `FAIL` | `NOT RUN` | `REQUIRES PHYSICAL DEVICE` | `BLOCKED`
 | Database / repository tests | PASS | seed, totals, idempotency, archive, rename |
 | Import service tests | PASS | 2026-11-20 (19 tests: CSV, JSON, validation, dedup, preservation) |
 | Reminders recurrence & scheduler tests | PASS | 2026-11-20 |
-| `flutter analyze` | PASS | 2026-11-20 (0 issues) |
-| `flutter test` | PASS | 2026-11-20 (129 total tests, all pass) |
-| Debug APK build (`flutter build apk --debug`) | PASS | 2026-11-20 (app-debug.apk) |
+| `flutter analyze` | PASS | 2026-11-23 (0 issues) |
+| `flutter test` | PASS | 2026-11-23 (137 total tests, all pass) |
+| Debug APK build (`flutter build apk --debug`) | PASS | 2026-11-23 (app-debug.apk) |
+| Profile APK build (`flutter build apk --profile`) | PASS | 2026-11-23 (benchmarked on Samsung A04s) |
+| Release APK build (`flutter build apk --release`) | PASS | 2026-11-23 (sub-second launch verified on Samsung A04s) |
 | Integration tests | NOT RUN | |
 | Android instrumented | NOT RUN | |
 

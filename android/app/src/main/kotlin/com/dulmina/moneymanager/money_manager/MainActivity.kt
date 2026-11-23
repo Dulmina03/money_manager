@@ -3,7 +3,10 @@ package com.dulmina.moneymanager.money_manager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
+import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -13,6 +16,11 @@ class MainActivity : FlutterActivity() {
     private val channelName = "com.dulmina.moneymanager/reminders"
     private var pendingNotificationPermissionResult: MethodChannel.Result? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Log.i("PERF_TIMING", "[ACTIVITY_ON_CREATE] +0ms (clock: ${SystemClock.elapsedRealtime()})")
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
@@ -20,6 +28,12 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 val scheduler = ReminderScheduler(this)
                 when (call.method) {
+                    "recordTiming" -> {
+                        val event = call.argument<String>("event") ?: "unknown"
+                        val elapsed = call.argument<Number>("elapsed")?.toLong() ?: 0L
+                        Log.i("PERF_TIMING", "[$event] +${elapsed}ms (clock: ${SystemClock.elapsedRealtime()})")
+                        result.success(true)
+                    }
                     "schedule" -> {
                         val reminderId = call.argument<Int>("reminderId")
                         val categoryId = call.argument<Int>("categoryId") ?: 0

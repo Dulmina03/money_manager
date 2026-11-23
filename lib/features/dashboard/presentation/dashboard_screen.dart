@@ -8,6 +8,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utilities/money.dart';
+import '../../../core/utilities/startup_tracker.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../calendar/domain/calendar_math.dart';
@@ -20,6 +21,10 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      StartupTracker.mark('DASHBOARD_USABLE');
+    });
+
     final now = DateTime.now();
     final monthLabel = DateFormat('MMM yyyy').format(now);
     final summaryAsync = ref.watch(
@@ -27,6 +32,12 @@ class DashboardScreen extends ConsumerWidget {
     );
     final recentAsync = ref.watch(recentTransactionsProvider);
     final categoriesById = ref.watch(categoriesByIdProvider);
+
+    if (summaryAsync.hasValue && recentAsync.hasValue) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        StartupTracker.mark('DASHBOARD_DATA_READY');
+      });
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -171,9 +182,55 @@ class DashboardScreen extends ConsumerWidget {
                         _ForecastCard(expense: summary.expense, asOf: now),
                       ],
                     ),
-                    loading: () => const Padding(
-                      padding: EdgeInsets.all(AppSpacing.xxl),
-                      child: Center(child: CircularProgressIndicator()),
+                    loading: () => Column(
+                      children: [
+                        const Row(
+                          children: [
+                            Expanded(
+                              child: _SummaryTile(
+                                label: 'Income',
+                                value: '—',
+                                color: AppColors.mint,
+                              ),
+                            ),
+                            SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: _SummaryTile(
+                                label: 'Expenses',
+                                value: '—',
+                                color: AppColors.expense,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        AppCard(
+                          color: AppColors.card,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Remaining',
+                                style: Theme.of(context).textTheme.labelMedium
+                                    ?.copyWith(
+                                      color: AppColors.textSecondary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                '—',
+                                style: Theme.of(context).textTheme.displaySmall,
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              Text(
+                                'Loading summary for $monthLabel...',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                     error: (error, _) => AppCard(
                       child: Text(
