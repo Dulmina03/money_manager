@@ -25,23 +25,54 @@ android {
 
     signingConfigs {
         create("release") {
-            val keyAliasVal = keystoreProperties.getProperty("keyAlias")
-            val keyPasswordVal = keystoreProperties.getProperty("keyPassword")
-            val storeFileVal = keystoreProperties.getProperty("storeFile")
-            val storePasswordVal = keystoreProperties.getProperty("storePassword")
+            val isReleaseTask = gradle.startParameter.taskNames.any {
+                it.contains("Release", ignoreCase = true)
+            }
 
-            if (keyAliasVal != null && keyPasswordVal != null && storeFileVal != null && storePasswordVal != null) {
-                keyAlias = keyAliasVal
-                keyPassword = keyPasswordVal
-                storeFile = file(storeFileVal)
-                storePassword = storePasswordVal
+            if (!keystorePropertiesFile.exists()) {
+                if (isReleaseTask) {
+                    throw GradleException(
+                        "Release signing failed: android/key.properties is missing. " +
+                            "Copy android/key.properties.example to android/key.properties and configure your release keystore."
+                    )
+                }
             } else {
-                // Fall back gracefully to debug key if key.properties is not provided
-                val debugSigning = signingConfigs.getByName("debug")
-                keyAlias = debugSigning.keyAlias
-                keyPassword = debugSigning.keyPassword
-                storeFile = debugSigning.storeFile
-                storePassword = debugSigning.storePassword
+                val keyAliasVal = keystoreProperties.getProperty("keyAlias")?.trim()
+                val keyPasswordVal = keystoreProperties.getProperty("keyPassword")?.trim()
+                val storeFileVal = keystoreProperties.getProperty("storeFile")?.trim()
+                val storePasswordVal = keystoreProperties.getProperty("storePassword")?.trim()
+
+                val missingOrPlaceholder = listOf(
+                    "keyAlias" to keyAliasVal,
+                    "keyPassword" to keyPasswordVal,
+                    "storeFile" to storeFileVal,
+                    "storePassword" to storePasswordVal
+                ).filter { (_, v) ->
+                    v.isNullOrEmpty() || v.startsWith("REPLACE_WITH_") || v.startsWith("your_")
+                }.map { (k, _) -> k }
+
+                if (missingOrPlaceholder.isNotEmpty()) {
+                    if (isReleaseTask) {
+                        throw GradleException(
+                            "Release signing failed: android/key.properties has missing or placeholder values for: " +
+                                missingOrPlaceholder.joinToString(", ")
+                        )
+                    }
+                } else {
+                    val resolvedStoreFile = file(storeFileVal!!)
+                    if (!resolvedStoreFile.exists()) {
+                        if (isReleaseTask) {
+                            throw GradleException(
+                                "Release signing failed: keystore file not found at '$storeFileVal'."
+                            )
+                        }
+                    } else {
+                        keyAlias = keyAliasVal
+                        keyPassword = keyPasswordVal
+                        storeFile = resolvedStoreFile
+                        storePassword = storePasswordVal
+                    }
+                }
             }
         }
     }
