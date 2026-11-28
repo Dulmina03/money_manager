@@ -90,3 +90,24 @@ aapt dump badging build/app/outputs/flutter-apk/app-release.apk | grep -E "packa
 flutter install --release
 ```
 
+---
+
+## 6. v1.0.0 Production Release Record & Verification
+
+- **Application ID:** `com.dulmina.moneymanager.money_manager`
+- **Version:** `1.0.0` (`versionCode 1`)
+- **APK File Size:** `67,932,770` bytes (`67.9 MB`)
+- **APK SHA-256:** `121c73a0bb0b79b42915a7542fba3bc210c14d19c4a9abe40a03a0286ea86b41`
+- **Production Certificate SHA-256:** `353ea51875e82bbeb0342d0bfb6f1da3de66c30357aa3fa38dd4a03966bb3c11`
+
+### Verifying APK Signature
+```bash
+apksigner verify --verbose --print-certs build/app/outputs/flutter-apk/app-release.apk
+```
+
+### Keystore Backup Procedure
+Keep at least two offline/encrypted backups of your `.jks` keystore file (for example, an encrypted USB drive and a secure password manager attachment), and store `storePassword`, `keyPassword`, and `keyAlias` separately in a password manager. Never commit `.jks`, `.keystore`, or `android/key.properties` to Git.
+
+### Known Limitations (v1.0.0)
+- Physical device reboot recovery (`ACTION_BOOT_COMPLETED`) and system clock/timezone shift recovery (`ACTION_TIME_CHANGED` / `ACTION_TIMEZONE_CHANGED`) are verified in unit tests and code inspection, but remain unverified via live hardware reboot/clock manipulation on the Samsung Galaxy A04s.
+
