@@ -1,19 +1,23 @@
 # AGENT PROGRESS — Money Manager
 
-Last updated: 2026-11-28
+Last updated: 2026-11-29
 
 ## Current milestone
 
-**Milestone 25 — Android v1.0.0 Final Release Preparation (IN PROGRESS — Keystore & Gradle Config Verified)**
-- **Production Release Keystore Created**:
-  - Generated RSA 2048-bit keystore outside the repository (`~/money-manager-release.jks`, alias `moneymanager`, 10,000-day validity).
-  - Secured file permissions (`600`), created two offline backups, and stored passwords safely.
-  - Verified certificate SHA-256 fingerprint (`35:3E:A5:18:75:E8:2B:BE:B0:34:2D:0B:FB:6F:1D:A3:DE:66:C3:03:57:AA:3F:A3:8D:D4:A0:39:66:BB:3C:11`) via `keytool -list -v`.
-- **Signing & Gradle Verification**:
-  - Configured local `android/key.properties` (excluded from Git via `android/.gitignore`).
-  - Verified Gradle configuration check (`./gradlew --no-daemon tasks --quiet`) passes cleanly after stopping idle daemons.
-- **Pending**:
-  - Production-signed Release APK build, `apksigner` verification, non-destructive Samsung Galaxy A04s verification, and final merge to `main`.
+**Milestone 25 — Android v1.0.0 Final Release Preparation (COMPLETE — Production Signed & Verified on Samsung Galaxy A04s)**
+- **Production Release Keystore & Signing**:
+  - Generated RSA 2048-bit keystore outside the repository (`~/money-manager-release.jks`, alias `moneymanager`, 10,000-day validity) with restricted permissions (`600`) and two offline backups.
+  - Configured local `android/key.properties` (Git-ignored) and updated `android/app/build.gradle.kts` so Release builds fail explicitly if signing credentials are missing.
+  - Production certificate SHA-256: `353ea51875e82bbeb0342d0bfb6f1da3de66c30357aa3fa38dd4a03966bb3c11`
+- **Production Release APK Build & Verification**:
+  - Built `build/app/outputs/flutter-apk/app-release.apk` (`67,932,770` bytes / `67.9 MB`, non-debuggable, `versionName=1.0.0`, `versionCode=1`).
+  - APK SHA-256: `121c73a0bb0b79b42915a7542fba3bc210c14d19c4a9abe40a03a0286ea86b41`
+  - Verified APK signature via `apksigner verify` (APK Signature Scheme v2).
+- **Samsung Galaxy A04s (`SM-A047F`, Android 14) Production Deployment**:
+  - Installed production-signed APK and verified certificate SHA-256 directly from device `base.apk`.
+  - Restored user's JSON backup and confirmed data persistence across force-stop and cold relaunch (`FIRST_FRAME: 92 ms`, `DASHBOARD_DATA_READY: 812 ms`).
+  - Enabled notification and exact alarm permissions; confirmed live reminder notification delivery on device.
+  - Remaining limitations: physical device reboot recovery and clock/timezone change tests remain unverified on hardware.
 
 ## Completed milestones
 | Milestone | Status | Notes |
@@ -45,6 +49,7 @@ Last updated: 2026-11-28
 | 22 Android Reminder Reliability Verification | DONE | 50 reminder recurrence & scheduler tests pass. Exact alarms, notification channel, and BootCompletedReceiver verified on Samsung Galaxy A04s. |
 | 23 Backup & Restore Verification | DONE | Full relational graph preservation, atomic replace and merge modes, currency protection, and XLSX 461-row import verified. |
 | 24 Final Regression Testing & Release Audit | DONE | 140 tests passing, release APK built, all features and security requirements verified for v1.0.0 release. |
+| 25 Android v1.0.0 Production Release | DONE | Production-signed APK built, verified via `apksigner`, installed on Samsung Galaxy A04s, JSON backup restored, and live reminder notification verified. |
 
 | Milestone | Status | Notes |
 |---|---|---|
