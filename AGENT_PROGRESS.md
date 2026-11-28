@@ -1,34 +1,23 @@
 # AGENT PROGRESS — Money Manager
 
-Last updated: 2026-11-23
+Last updated: 2026-11-29
 
 ## Current milestone
 
-**Milestone 24 — Final Regression Testing & Release Audit (COMPLETE — All Criteria Met for v1.0.0 Release)**
-- **Full Feature Regression**:
-  - Dashboard: Live monthly income/expense/balance totals, recent 10 transactions list, month-end projected spending forecast, empty states.
-  - Transactions: Add, edit, delete, optional titles, multiline notes, UTC date/time preservation, real-time search & type filters, categories with emojis, deterministic duplicate prevention.
-  - Calendar: Month navigation, daily income/expense indicators, selected day list, matching totals with transactions list.
-  - Reports: Monthly comparisons, category percentages, responsive pie charts, and monthly forecast estimation.
-  - Budgets: Monthly & category budgets, visual progress bars, threshold warning colors.
-  - Reminders: Recurrence engine (daily, weekly, monthly, custom), non-destructive AlarmManager exact alarms on physical device, background notification response persistence.
-  - Import/Export: RFC 4180 CSV export/import, atomic JSON backup & restore (Replace & Merge modes), 461-row XLSX import with duplicate prevention and LKR validation.
-  - Settings: Permanent LKR enforcement (zero foreign currency switching), backup controls, persistent configuration.
-- **Database & Architecture Audit**:
-  - Drift schema v2 with verified compound and single-column indexes on `transactions(occurred_at)`, `transactions(type, occurred_at)`, and `transactions(category_id)`.
-  - Native SQLite SUM query aggregation (`sumForMonthCombined`).
-  - Idempotency key uniqueness and atomic transaction handling.
-- **Android Release Audit**:
-  - Application ID: `com.dulmina.moneymanager.money_manager`, version 1.0.0 (`versionCode 1`).
-  - Essential permissions only: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `VIBRATE`.
-  - Android 14 One UI Core 6.1 verified on Samsung Galaxy A04s (`SM-A047F`).
-  - ProGuard/R8 rules protect all native BroadcastReceivers and MethodChannel objects.
-  - Approved Option 1 wallet launcher icon present across all density mipmap targets with zero mask clipping.
-- **Verification Gates**:
-  - `dart format` clean (0 files changed).
-  - `flutter analyze` 0 issues found.
-  - `flutter test` all 140 tests pass.
-  - Release APK compiled: `build/app/outputs/flutter-apk/app-release.apk` (67.9MB).
+**Milestone 25 — Android v1.0.0 Final Release Preparation (COMPLETE — Production Signed & Verified on Samsung Galaxy A04s)**
+- **Production Release Keystore & Signing**:
+  - Generated RSA 2048-bit keystore outside the repository (`~/money-manager-release.jks`, alias `moneymanager`, 10,000-day validity) with restricted permissions (`600`) and two offline backups.
+  - Configured local `android/key.properties` (Git-ignored) and updated `android/app/build.gradle.kts` so Release builds fail explicitly if signing credentials are missing.
+  - Production certificate SHA-256: `353ea51875e82bbeb0342d0bfb6f1da3de66c30357aa3fa38dd4a03966bb3c11`
+- **Production Release APK Build & Verification**:
+  - Built `build/app/outputs/flutter-apk/app-release.apk` (`67,932,770` bytes / `67.9 MB`, non-debuggable, `versionName=1.0.0`, `versionCode=1`).
+  - APK SHA-256: `121c73a0bb0b79b42915a7542fba3bc210c14d19c4a9abe40a03a0286ea86b41`
+  - Verified APK signature via `apksigner verify` (APK Signature Scheme v2).
+- **Samsung Galaxy A04s (`SM-A047F`, Android 14) Production Deployment**:
+  - Installed production-signed APK and verified certificate SHA-256 directly from device `base.apk`.
+  - Restored user's JSON backup and confirmed data persistence across force-stop and cold relaunch (`FIRST_FRAME: 92 ms`, `DASHBOARD_DATA_READY: 812 ms`).
+  - Enabled notification and exact alarm permissions; confirmed live reminder notification delivery on device.
+  - Remaining limitations: physical device reboot recovery and clock/timezone change tests remain unverified on hardware.
 
 ## Completed milestones
 | Milestone | Status | Notes |
@@ -60,6 +49,7 @@ Last updated: 2026-11-23
 | 22 Android Reminder Reliability Verification | DONE | 50 reminder recurrence & scheduler tests pass. Exact alarms, notification channel, and BootCompletedReceiver verified on Samsung Galaxy A04s. |
 | 23 Backup & Restore Verification | DONE | Full relational graph preservation, atomic replace and merge modes, currency protection, and XLSX 461-row import verified. |
 | 24 Final Regression Testing & Release Audit | DONE | 140 tests passing, release APK built, all features and security requirements verified for v1.0.0 release. |
+| 25 Android v1.0.0 Production Release | DONE | Production-signed APK built, verified via `apksigner`, installed on Samsung Galaxy A04s, JSON backup restored, and live reminder notification verified. |
 
 | Milestone | Status | Notes |
 |---|---|---|
