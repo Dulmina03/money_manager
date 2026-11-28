@@ -49,8 +49,8 @@ You will be prompted to:
    storeFile=/home/your-user/money-manager-upload-key.jks
    ```
 
-> [!NOTE]
-> If `key.properties` is absent, the Gradle build will automatically fall back to the local debug keystore so that `flutter build apk --release` continues to function for local testing without breaking.
+> [!IMPORTANT]
+> Release builds (`assembleRelease`, `bundleRelease`) require a valid `android/key.properties` and keystore file. If `key.properties` is missing, contains placeholder values, or points to a non-existent keystore, the Release build will fail explicitly rather than falling back to the debug signing key. Debug builds continue to use the standard Android debug key.
 
 ---
 

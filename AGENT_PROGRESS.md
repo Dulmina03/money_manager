@@ -1,34 +1,19 @@
 # AGENT PROGRESS — Money Manager
 
-Last updated: 2026-11-23
+Last updated: 2026-11-28
 
 ## Current milestone
 
-**Milestone 24 — Final Regression Testing & Release Audit (COMPLETE — All Criteria Met for v1.0.0 Release)**
-- **Full Feature Regression**:
-  - Dashboard: Live monthly income/expense/balance totals, recent 10 transactions list, month-end projected spending forecast, empty states.
-  - Transactions: Add, edit, delete, optional titles, multiline notes, UTC date/time preservation, real-time search & type filters, categories with emojis, deterministic duplicate prevention.
-  - Calendar: Month navigation, daily income/expense indicators, selected day list, matching totals with transactions list.
-  - Reports: Monthly comparisons, category percentages, responsive pie charts, and monthly forecast estimation.
-  - Budgets: Monthly & category budgets, visual progress bars, threshold warning colors.
-  - Reminders: Recurrence engine (daily, weekly, monthly, custom), non-destructive AlarmManager exact alarms on physical device, background notification response persistence.
-  - Import/Export: RFC 4180 CSV export/import, atomic JSON backup & restore (Replace & Merge modes), 461-row XLSX import with duplicate prevention and LKR validation.
-  - Settings: Permanent LKR enforcement (zero foreign currency switching), backup controls, persistent configuration.
-- **Database & Architecture Audit**:
-  - Drift schema v2 with verified compound and single-column indexes on `transactions(occurred_at)`, `transactions(type, occurred_at)`, and `transactions(category_id)`.
-  - Native SQLite SUM query aggregation (`sumForMonthCombined`).
-  - Idempotency key uniqueness and atomic transaction handling.
-- **Android Release Audit**:
-  - Application ID: `com.dulmina.moneymanager.money_manager`, version 1.0.0 (`versionCode 1`).
-  - Essential permissions only: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `VIBRATE`.
-  - Android 14 One UI Core 6.1 verified on Samsung Galaxy A04s (`SM-A047F`).
-  - ProGuard/R8 rules protect all native BroadcastReceivers and MethodChannel objects.
-  - Approved Option 1 wallet launcher icon present across all density mipmap targets with zero mask clipping.
-- **Verification Gates**:
-  - `dart format` clean (0 files changed).
-  - `flutter analyze` 0 issues found.
-  - `flutter test` all 140 tests pass.
-  - Release APK compiled: `build/app/outputs/flutter-apk/app-release.apk` (67.9MB).
+**Milestone 25 — Android v1.0.0 Final Release Preparation (IN PROGRESS — Keystore & Gradle Config Verified)**
+- **Production Release Keystore Created**:
+  - Generated RSA 2048-bit keystore outside the repository (`~/money-manager-release.jks`, alias `moneymanager`, 10,000-day validity).
+  - Secured file permissions (`600`), created two offline backups, and stored passwords safely.
+  - Verified certificate SHA-256 fingerprint (`35:3E:A5:18:75:E8:2B:BE:B0:34:2D:0B:FB:6F:1D:A3:DE:66:C3:03:57:AA:3F:A3:8D:D4:A0:39:66:BB:3C:11`) via `keytool -list -v`.
+- **Signing & Gradle Verification**:
+  - Configured local `android/key.properties` (excluded from Git via `android/.gitignore`).
+  - Verified Gradle configuration check (`./gradlew --no-daemon tasks --quiet`) passes cleanly after stopping idle daemons.
+- **Pending**:
+  - Production-signed Release APK build, `apksigner` verification, non-destructive Samsung Galaxy A04s verification, and final merge to `main`.
 
 ## Completed milestones
 | Milestone | Status | Notes |
