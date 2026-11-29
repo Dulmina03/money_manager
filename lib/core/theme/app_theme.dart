@@ -5,59 +5,88 @@ import 'app_spacing.dart';
 import 'app_typography.dart';
 
 abstract final class AppTheme {
-  static ThemeData get light {
+  static ThemeData get light =>
+      _buildTheme(brightness: Brightness.light, tokens: AppThemeColors.light);
+
+  static ThemeData get dark =>
+      _buildTheme(brightness: Brightness.dark, tokens: AppThemeColors.dark);
+
+  static ThemeData _buildTheme({
+    required Brightness brightness,
+    required AppThemeColors tokens,
+  }) {
+    final isDark = brightness == Brightness.dark;
+    final textTheme = isDark
+        ? AppTypography.textThemeFor(
+            primary: tokens.textPrimary,
+            secondary: tokens.textSecondary,
+            onPrimary: AppColors.onPrimary,
+          )
+        : AppTypography.textTheme;
+
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       primary: AppColors.primary,
       secondary: AppColors.mint,
       tertiary: AppColors.lavender,
-      surface: AppColors.card,
+      surface: tokens.card,
       error: AppColors.error,
       onPrimary: AppColors.onPrimary,
       onSecondary: AppColors.textPrimary,
-      onSurface: AppColors.textPrimary,
+      onSurface: tokens.textPrimary,
       onError: AppColors.onPrimary,
-      brightness: Brightness.light,
+      brightness: brightness,
     );
 
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.background,
-      textTheme: AppTypography.textTheme,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
+      scaffoldBackgroundColor: tokens.background,
+      textTheme: textTheme,
+      extensions: [tokens],
+      appBarTheme: AppBarTheme(
+        backgroundColor: tokens.background,
+        foregroundColor: tokens.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
+          color: tokens.textPrimary,
         ),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.card,
+        color: tokens.card,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-          side: const BorderSide(color: AppColors.border, width: 1),
+          side: BorderSide(color: tokens.border, width: 1),
         ),
         margin: EdgeInsets.zero,
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.card,
+        backgroundColor: tokens.card,
         elevation: 6,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-          side: const BorderSide(color: AppColors.border, width: 1),
+          side: BorderSide(color: tokens.border, width: 1),
         ),
-        titleTextStyle: AppTypography.textTheme.titleLarge?.copyWith(
-          color: AppColors.textPrimary,
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          color: tokens.textPrimary,
         ),
-        contentTextStyle: AppTypography.textTheme.bodyMedium?.copyWith(
-          color: AppColors.textPrimary,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: tokens.textPrimary,
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: tokens.card,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppSpacing.cardRadius),
+          ),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -69,7 +98,7 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
           ),
-          textStyle: AppTypography.textTheme.labelLarge,
+          textStyle: textTheme.labelLarge,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -84,13 +113,16 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: tokens.primaryAccent,
           minimumSize: const Size.fromHeight(52),
-          side: const BorderSide(color: AppColors.primary),
+          side: BorderSide(color: tokens.primaryAccent),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
           ),
         ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: tokens.primaryAccent),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary,
@@ -100,45 +132,42 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.card,
+        fillColor: tokens.card,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.lg,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: tokens.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: tokens.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
-        hintStyle: AppTypography.textTheme.bodyMedium?.copyWith(
-          color: AppColors.textSecondary,
-        ),
+        hintStyle: textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+        labelStyle: textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
       ),
-      dividerTheme: const DividerThemeData(
-        color: AppColors.border,
+      dividerTheme: DividerThemeData(
+        color: tokens.border,
         thickness: 1,
         space: 1,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.card,
-        selectedColor: AppColors.lavender,
-        disabledColor: AppColors.border,
-        labelStyle: AppTypography.textTheme.labelMedium!.copyWith(
-          color: AppColors.textPrimary,
-        ),
-        secondaryLabelStyle: AppTypography.textTheme.labelMedium!.copyWith(
-          color: AppColors.primary,
+        backgroundColor: tokens.card,
+        selectedColor: isDark ? tokens.lavenderSurface : AppColors.lavender,
+        disabledColor: tokens.border,
+        labelStyle: textTheme.labelMedium!.copyWith(color: tokens.textPrimary),
+        secondaryLabelStyle: textTheme.labelMedium!.copyWith(
+          color: tokens.primaryAccent,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.chipRadius),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: tokens.border),
         ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
@@ -147,17 +176,15 @@ abstract final class AppTheme {
             if (states.contains(WidgetState.selected)) {
               return AppColors.primary;
             }
-            return AppColors.card;
+            return tokens.card;
           }),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.selected)) {
               return AppColors.onPrimary;
             }
-            return AppColors.textPrimary;
+            return tokens.textPrimary;
           }),
-          side: WidgetStateProperty.all(
-            const BorderSide(color: AppColors.border),
-          ),
+          side: WidgetStateProperty.all(BorderSide(color: tokens.border)),
           shape: WidgetStateProperty.all(
             RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
@@ -170,37 +197,38 @@ abstract final class AppTheme {
           if (states.contains(WidgetState.selected)) {
             return AppColors.onPrimary;
           }
-          return AppColors.card;
+          return tokens.card;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return AppColors.mint;
           }
-          return AppColors.border;
+          return tokens.border;
         }),
         trackOutlineColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return AppColors.mint;
           }
-          return AppColors.border;
+          return tokens.border;
         }),
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: AppColors.card,
-        selectedItemColor: AppColors.primary,
-        unselectedItemColor: AppColors.textSecondary,
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: tokens.card,
+        selectedItemColor: tokens.primaryAccent,
+        unselectedItemColor: tokens.textSecondary,
         type: BottomNavigationBarType.fixed,
         elevation: 8,
         showUnselectedLabels: true,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.textPrimary,
-        contentTextStyle: AppTypography.textTheme.bodyMedium?.copyWith(
-          color: AppColors.onPrimary,
+        backgroundColor: isDark ? tokens.card : AppColors.textPrimary,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: isDark ? tokens.textPrimary : AppColors.onPrimary,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.chipRadius),
+          side: isDark ? BorderSide(color: tokens.border) : BorderSide.none,
         ),
       ),
     );
