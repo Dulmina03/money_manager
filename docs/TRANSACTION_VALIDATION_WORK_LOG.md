@@ -3,6 +3,11 @@
 ## Status
 - Branch: `feature/transaction-validation-reliability`
 - Base: `dev` (`0838ebb`)
+- Pull Request: https://github.com/Dulmina03/money_manager/pull/4 (`OPEN`, targeting `dev`)
+- Commits:
+  - `81d2b17` — `fix(transactions): improve form validation, missing-item handling, and summary invalidation`
+  - `5d485f0` — `docs: add transaction validation and reliability work log`
+- GitHub Actions CI: No workflow runs triggered on `feature/transaction-validation-reliability` because `.github/workflows/flutter-ci.yml` is currently on `feature/theme-mode-preference` (PR #3, `OPEN`) and not yet merged into `dev`.
 - Last updated: 2026-11-30
 
 ## Problem Discovered
