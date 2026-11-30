@@ -1,7 +1,7 @@
 # GitHub Actions CI Work Log
 
 ## Status
-- Current phase: Local validation & GitHub activation
+- Current phase: Completed & verified on GitHub Actions
 - Branch: `feature/theme-mode-preference`
 - Pull Request: https://github.com/Dulmina03/money_manager/pull/3 (targeting `dev`)
 - Last updated: 2026-11-30
@@ -37,8 +37,11 @@
 - `git diff --check`: Passed (clean)
 
 ## GitHub Delivery & CI Runs
-- Commits: Pending
-- Push status: Pending
-- GitHub Actions run URL: Pending
-- PR #3 status: OPEN
+- Commits: `90f04088e003dba0dd3971a22fe5e26830ce9139` (`ci: add automated Flutter validation and Android build`)
+- Push status: Pushed to `origin/feature/theme-mode-preference`
+- GitHub Actions run URLs:
+  - `push` trigger: https://github.com/Dulmina03/money_manager/actions/runs/46376867214 (`success`, 8m24s)
+  - `pull_request` trigger: https://github.com/Dulmina03/money_manager/actions/runs/46376868006 (`success`, 10m24s)
+- Artifact: `app-debug-apk` uploaded (`100106282` bytes, 14-day retention)
+- PR #3 status: OPEN (`All checks were successful`: 2 successful, 0 failing, 0 cancelled, 0 skipped, 0 pending)
 - Blockers: None
