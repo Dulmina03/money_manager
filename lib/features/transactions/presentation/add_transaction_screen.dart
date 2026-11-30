@@ -36,8 +36,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   late int _typeIndex;
   Category? _category;
   late DateTime _occurredAt;
+  DateTime? _initialOccurredAt;
   bool _saving = false;
   bool _loadingExisting = false;
+  bool _notFound = false;
+  String? _amountError;
+  String? _categoryError;
   String? _error;
 
   bool get _isEditing => widget.transactionId != null;
@@ -63,20 +67,27 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   Future<void> _loadExisting() async {
     final repo = ref.read(transactionRepositoryProvider);
     final tx = await repo.getById(widget.transactionId!);
-    if (tx == null || !mounted) {
-      setState(() => _loadingExisting = false);
+    if (!mounted) return;
+    if (tx == null) {
+      setState(() {
+        _loadingExisting = false;
+        _notFound = true;
+      });
       return;
     }
     final category = await ref
         .read(categoryRepositoryProvider)
         .getById(tx.categoryId);
+    if (!mounted) return;
+    final localOccurredAt = tx.occurredAt.toLocal();
     setState(() {
       _typeIndex = tx.type == 'income' ? 1 : 0;
       _amountController.text = Money.fromMinorUnits(tx.amountMinor)
           .format(showSymbol: false);
       _titleController.text = tx.title;
       _noteController.text = tx.note ?? '';
-      _occurredAt = tx.occurredAt.toLocal();
+      _occurredAt = localOccurredAt;
+      _initialOccurredAt = localOccurredAt;
       _category = category;
       _loadingExisting = false;
     });
@@ -142,6 +153,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     if (selected != null) {
       setState(() {
         _category = selected; // Do NOT auto‑populate title
+        _categoryError = null;
+        _error = null;
       });
     }
   }
@@ -158,7 +171,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       context: context,
       initialTime: TimeOfDay.fromDateTime(_occurredAt),
     );
-    if (time == null) return;
+    if (time == null || !mounted) return;
     setState(() {
       _occurredAt = DateTime(
         date.year,
@@ -170,26 +183,50 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     });
   }
 
+  void _invalidateAffectedProviders() {
+    final now = DateTime.now();
+    final months = <({int year, int month})>{
+      (year: _occurredAt.year, month: _occurredAt.month),
+      (year: now.year, month: now.month),
+      if (_initialOccurredAt != null)
+        (year: _initialOccurredAt!.year, month: _initialOccurredAt!.month),
+    };
+    for (final m in months) {
+      ref.invalidate(monthSummaryProvider(m));
+    }
+    ref.invalidate(recentTransactionsProvider);
+    ref.invalidate(allTransactionsProvider);
+  }
+
   Future<void> _save() async {
+    final rawAmount = _amountController.text.trim();
+    final amount = Money.tryParse(rawAmount);
+    String? amountError;
+    if (rawAmount.isEmpty) {
+      amountError = 'Enter an amount.';
+    } else if (amount == null || amount.minorUnits <= 0) {
+      amountError = 'Enter a valid amount greater than zero (max 2 decimals).';
+    }
+    final categoryError = _category == null
+        ? 'Please choose a category.'
+        : null;
+
+    if (amountError != null || categoryError != null) {
+      setState(() {
+        _amountError = amountError;
+        _categoryError = categoryError;
+        _error = null;
+        _saving = false;
+      });
+      return;
+    }
+
     setState(() {
+      _amountError = null;
+      _categoryError = null;
       _error = null;
       _saving = true;
     });
-    final amount = Money.tryParse(_amountController.text);
-    if (amount == null || amount.minorUnits <= 0) {
-      setState(() {
-        _error = 'Enter a valid amount greater than zero (max 2 decimals).';
-        _saving = false;
-      });
-      return;
-    }
-    if (_category == null) {
-      setState(() {
-        _error = 'Please choose a category.';
-        _saving = false;
-      });
-      return;
-    }
     final title = _titleController.text.trim();
     try {
       final repo = ref.read(transactionRepositoryProvider);
@@ -197,7 +234,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       if (_isEditing) {
         await repo.update(
           id: widget.transactionId!,
-          amount: amount,
+          amount: amount!,
           type: type,
           categoryId: _category!.id,
           title: title,
@@ -206,7 +243,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
         );
       } else {
         await repo.create(
-          amount: amount,
+          amount: amount!,
           type: type,
           categoryId: _category!.id,
           title: title,
@@ -215,12 +252,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
         );
       }
       if (!mounted) return;
-      final now = DateTime.now();
-      ref.invalidate(monthSummaryProvider((year: now.year, month: now.month)));
-      ref.invalidate(recentTransactionsProvider);
-      ref.invalidate(allTransactionsProvider);
+      _invalidateAffectedProviders();
       context.pop();
     } catch (_) {
+      if (!mounted) return;
       setState(() {
         _error = 'Could not save. Please try again.';
         _saving = false;
@@ -229,6 +264,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   }
 
   Future<void> _confirmDelete() async {
+    if (_saving) return;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -248,18 +284,23 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
         ],
       ),
     );
-    if (confirm != true) return;
+    if (confirm != true || !mounted) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     try {
       final repo = ref.read(transactionRepositoryProvider);
       await repo.delete(widget.transactionId!);
       if (!mounted) return;
-      final now = DateTime.now();
-      ref.invalidate(monthSummaryProvider((year: now.year, month: now.month)));
-      ref.invalidate(recentTransactionsProvider);
-      ref.invalidate(allTransactionsProvider);
+      _invalidateAffectedProviders();
       context.pop();
     } catch (_) {
-      setState(() => _error = 'Could not delete. Please try again.');
+      if (!mounted) return;
+      setState(() {
+        _error = 'Could not delete. Please try again.';
+        _saving = false;
+      });
     }
   }
 
@@ -267,6 +308,27 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   Widget build(BuildContext context) {
     if (_loadingExisting) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_notFound) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Transaction not found')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'This transaction could not be found. It may have been deleted.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                PrimaryButton(label: 'Go Back', onPressed: () => context.pop()),
+              ],
+            ),
+          ),
+        ),
+      );
     }
     final dateLabel = DateFormat('MMM d, yyyy • h:mm a').format(_occurredAt);
     return Scaffold(
@@ -281,7 +343,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
                   tooltip: 'Delete transaction',
-                  onPressed: _confirmDelete,
+                  onPressed: _saving ? null : _confirmDelete,
                 ),
               ]
             : null,
@@ -299,6 +361,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               setState(() {
                 _typeIndex = value.first;
                 _category = null;
+                _categoryError = null;
+                _error = null;
               });
             },
           ),
@@ -309,9 +373,18 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
           TextField(
             controller: _amountController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
+            onChanged: (_) {
+              if (_amountError != null || _error != null) {
+                setState(() {
+                  _amountError = null;
+                  _error = null;
+                });
+              }
+            },
+            decoration: InputDecoration(
               prefixText: 'Rs. ',
               hintText: '0.00',
+              errorText: _amountError,
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -322,8 +395,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             onTap: _pickCategory,
             borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
             child: InputDecorator(
-              decoration: const InputDecoration(
-                suffixIcon: Icon(Icons.chevron_right),
+              decoration: InputDecoration(
+                suffixIcon: const Icon(Icons.chevron_right),
+                errorText: _categoryError,
               ),
               child: Text(
                 _category?.name ?? 'Select category',

@@ -62,6 +62,82 @@ void main() {
     expect(await transactions.getById(id), isNull);
   });
 
+  test(
+    'update rejects invalid transaction type and non-positive amounts',
+    () async {
+      final categoryId = (await categories.getByKind('expense')).first.id;
+      final id = await transactions.create(
+        amount: Money.fromMinorUnits(10000),
+        type: 'expense',
+        categoryId: categoryId,
+        title: 'Lunch',
+        occurredAt: DateTime.utc(2025, 2, 1, 12),
+      );
+
+      expect(
+        () => transactions.update(
+          id: id,
+          amount: Money.fromMinorUnits(10000),
+          type: 'transfer',
+          categoryId: categoryId,
+          title: 'Lunch',
+          occurredAt: DateTime.utc(2025, 2, 1, 12),
+        ),
+        throwsArgumentError,
+      );
+
+      expect(
+        () => transactions.update(
+          id: id,
+          amount: Money.fromMinorUnits(0),
+          type: 'expense',
+          categoryId: categoryId,
+          title: 'Lunch',
+          occurredAt: DateTime.utc(2025, 2, 1, 12),
+        ),
+        throwsArgumentError,
+      );
+    },
+  );
+
+  test(
+    'update rejects invalid transaction type and non-positive amounts',
+    () async {
+      final categoryId = (await categories.getByKind('expense')).first.id;
+      final id = await transactions.create(
+        amount: Money.fromMinorUnits(10000),
+        type: 'expense',
+        categoryId: categoryId,
+        title: 'Lunch',
+        occurredAt: DateTime.utc(2025, 2, 1, 12),
+      );
+
+      expect(
+        () => transactions.update(
+          id: id,
+          amount: Money.fromMinorUnits(10000),
+          type: 'transfer',
+          categoryId: categoryId,
+          title: 'Lunch',
+          occurredAt: DateTime.utc(2025, 2, 1, 12),
+        ),
+        throwsArgumentError,
+      );
+
+      expect(
+        () => transactions.update(
+          id: id,
+          amount: Money.fromMinorUnits(0),
+          type: 'expense',
+          categoryId: categoryId,
+          title: 'Lunch',
+          occurredAt: DateTime.utc(2025, 2, 1, 12),
+        ),
+        throwsArgumentError,
+      );
+    },
+  );
+
   test('income and expense balance math', () async {
     final expenseId = (await categories.getByKind('expense')).first.id;
     final incomeId = (await categories.getByKind('income')).first.id;
