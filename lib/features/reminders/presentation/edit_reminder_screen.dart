@@ -97,14 +97,19 @@ class _EditReminderScreenState extends ConsumerState<EditReminderScreen> {
     final reminder = await ref
         .read(reminderRepositoryProvider)
         .getById(widget.reminderId!);
-    if (reminder == null || !mounted) {
-      setState(() => _loading = false);
+    if (!mounted) return;
+    if (reminder == null) {
+      setState(() {
+        _loading = false;
+        _error = 'Reminder not found.';
+      });
       return;
     }
     final recurrence = ReminderRecurrence.fromJson(reminder.recurrenceJson);
     final category = await ref
         .read(categoryRepositoryProvider)
         .getById(reminder.categoryId);
+    if (!mounted) return;
 
     setState(() {
       _titleController.text = reminder.title;
@@ -135,7 +140,7 @@ class _EditReminderScreenState extends ConsumerState<EditReminderScreen> {
 
   Future<void> _pickTime() async {
     final picked = await showTimePicker(context: context, initialTime: _time);
-    if (picked != null) setState(() => _time = picked);
+    if (picked != null && mounted) setState(() => _time = picked);
   }
 
   Future<void> _save() async {
