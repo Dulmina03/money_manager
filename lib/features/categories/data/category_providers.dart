@@ -16,6 +16,13 @@ final incomeCategoriesProvider = StreamProvider<List<Category>>((ref) {
   return ref.watch(categoryRepositoryProvider).watchByKind('income');
 });
 
+final categoriesByKindWithArchivedProvider =
+    StreamProvider.family<List<Category>, String>((ref, kind) {
+      return ref
+          .watch(categoryRepositoryProvider)
+          .watchByKind(kind, includeArchived: true);
+    });
+
 final allCategoriesProvider = StreamProvider<List<Category>>((ref) {
   return ref.watch(categoryRepositoryProvider).watchAll();
 });

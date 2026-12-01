@@ -18,13 +18,35 @@ class CategoriesScreen extends ConsumerStatefulWidget {
 
 class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   int _kindIndex = 0; // 0 expense, 1 income
+  bool _showArchived = false;
+
+  Future<void> _showAddDialog(String kind) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => _CategoryNameDialog(
+        title: kind == 'expense'
+            ? 'Add expense category'
+            : 'Add income category',
+        onSubmit: (name) => ref
+            .read(categoryRepositoryProvider)
+            .create(
+              name: name,
+              kind: kind,
+              iconName: 'label',
+              colorValue: AppColors.primary.toARGB32(),
+            ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final kind = _kindIndex == 0 ? 'expense' : 'income';
-    final asyncCategories = kind == 'expense'
-        ? ref.watch(expenseCategoriesProvider)
-        : ref.watch(incomeCategoriesProvider);
+    final asyncCategories = _showArchived
+        ? ref.watch(categoriesByKindWithArchivedProvider(kind))
+        : (kind == 'expense'
+              ? ref.watch(expenseCategoriesProvider)
+              : ref.watch(incomeCategoriesProvider));
 
     return Scaffold(
       appBar: AppBar(title: const Text('Categories')),
@@ -32,17 +54,32 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           children: [
-            SegmentedButton<int>(
-              segments: const [
-                ButtonSegment(value: 0, label: Text('Expense')),
-                ButtonSegment(value: 1, label: Text('Income')),
+            Row(
+              children: [
+                Expanded(
+                  child: SegmentedButton<int>(
+                    segments: const [
+                      ButtonSegment(value: 0, label: Text('Expense')),
+                      ButtonSegment(value: 1, label: Text('Income')),
+                    ],
+                    selected: {_kindIndex},
+                    onSelectionChanged: (value) {
+                      setState(() => _kindIndex = value.first);
+                    },
+                  ),
+                ),
               ],
-              selected: {_kindIndex},
-              onSelectionChanged: (value) {
-                setState(() => _kindIndex = value.first);
-              },
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilterChip(
+                label: const Text('Show archived'),
+                selected: _showArchived,
+                onSelected: (value) => setState(() => _showArchived = value),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
             Expanded(
               child: asyncCategories.when(
                 data: (items) {
@@ -79,50 +116,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               backgroundColor: AppColors.mint,
               foregroundColor: AppColors.textPrimary,
               icon: Icons.add,
-              onPressed: () async {
-                final nameController = TextEditingController();
-                final saved = await showDialog<bool>(
-                  context: context,
-                  builder: (context) {
-                    return AlertDialog(
-                      title: Text(
-                        _kindIndex == 0
-                            ? 'Add expense category'
-                            : 'Add income category',
-                      ),
-                      content: TextField(
-                        controller: nameController,
-                        autofocus: true,
-                        decoration: const InputDecoration(
-                          hintText: 'Category name',
-                        ),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context, false),
-                          child: const Text('Cancel'),
-                        ),
-                        FilledButton(
-                          onPressed: () => Navigator.pop(context, true),
-                          child: const Text('Save'),
-                        ),
-                      ],
-                    );
-                  },
-                );
-
-                if (saved == true && nameController.text.trim().isNotEmpty) {
-                  await ref
-                      .read(categoryRepositoryProvider)
-                      .create(
-                        name: nameController.text,
-                        kind: kind,
-                        iconName: 'label',
-                        colorValue: AppColors.primary.toARGB32(),
-                      );
-                }
-                nameController.dispose();
-              },
+              onPressed: () => _showAddDialog(kind),
             ),
           ],
         ),
@@ -136,9 +130,50 @@ class _CategoryTile extends ConsumerWidget {
 
   final Category category;
 
+  Future<void> _showRenameDialog(BuildContext context, WidgetRef ref) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => _CategoryNameDialog(
+        title: 'Rename category',
+        initialName: category.name,
+        onSubmit: (name) =>
+            ref.read(categoryRepositoryProvider).rename(category.id, name),
+      ),
+    );
+  }
+
+  Future<void> _confirmArchive(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Archive category'),
+        content: Text(
+          'Archive "${category.name}"? Existing transactions keep this category, and you can restore it anytime.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Archive'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await ref.read(categoryRepositoryProvider).archive(category.id);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final color = Color(category.colorValue);
+    final subtitleParts = <String>[
+      if (category.isDefault) 'Default',
+      if (category.isArchived) 'Archived',
+    ];
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(
@@ -149,43 +184,36 @@ class _CategoryTile extends ConsumerWidget {
         backgroundColor: color.withValues(alpha: 0.18),
         child: Icon(_iconFor(category.iconName), color: color, size: 20),
       ),
-      title: Text(category.name, style: Theme.of(context).textTheme.titleSmall),
-      subtitle: category.isDefault
-          ? Text('Default', style: Theme.of(context).textTheme.bodySmall)
-          : null,
+      title: Text(
+        category.name,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          color: category.isArchived ? AppColors.textSecondary : null,
+        ),
+      ),
+      subtitle: subtitleParts.isEmpty
+          ? null
+          : Text(
+              subtitleParts.join(' • '),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
       trailing: PopupMenuButton<String>(
+        tooltip: 'Category options',
         onSelected: (value) async {
           final repo = ref.read(categoryRepositoryProvider);
           if (value == 'rename') {
-            final controller = TextEditingController(text: category.name);
-            final ok = await showDialog<bool>(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: const Text('Rename category'),
-                content: TextField(controller: controller, autofocus: true),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context, false),
-                    child: const Text('Cancel'),
-                  ),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: const Text('Save'),
-                  ),
-                ],
-              ),
-            );
-            if (ok == true && controller.text.trim().isNotEmpty) {
-              await repo.rename(category.id, controller.text);
-            }
-            controller.dispose();
+            await _showRenameDialog(context, ref);
           } else if (value == 'archive') {
-            await repo.archive(category.id);
+            await _confirmArchive(context, ref);
+          } else if (value == 'restore') {
+            await repo.restore(category.id);
           }
         },
-        itemBuilder: (context) => const [
-          PopupMenuItem(value: 'rename', child: Text('Rename')),
-          PopupMenuItem(value: 'archive', child: Text('Archive')),
+        itemBuilder: (context) => [
+          const PopupMenuItem(value: 'rename', child: Text('Rename')),
+          if (category.isArchived)
+            const PopupMenuItem(value: 'restore', child: Text('Restore'))
+          else
+            const PopupMenuItem(value: 'archive', child: Text('Archive')),
         ],
       ),
     );
@@ -206,5 +234,93 @@ class _CategoryTile extends ConsumerWidget {
       'label' => Icons.label_outline,
       _ => Icons.more_horiz,
     };
+  }
+}
+
+class _CategoryNameDialog extends StatefulWidget {
+  const _CategoryNameDialog({
+    required this.title,
+    required this.onSubmit,
+    this.initialName = '',
+  });
+
+  final String title;
+  final String initialName;
+  final Future<void> Function(String name) onSubmit;
+
+  @override
+  State<_CategoryNameDialog> createState() => _CategoryNameDialogState();
+}
+
+class _CategoryNameDialogState extends State<_CategoryNameDialog> {
+  late final TextEditingController _controller;
+  String? _errorText;
+  bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    final name = _controller.text.trim();
+    if (name.isEmpty) {
+      setState(() => _errorText = 'Enter a category name.');
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _errorText = null;
+    });
+    try {
+      await widget.onSubmit(name);
+      if (mounted) {
+        Navigator.pop(context);
+      }
+    } on ArgumentError catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorText = e.message?.toString() ?? 'Invalid name.';
+        _submitting = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        onChanged: (_) {
+          if (_errorText != null) {
+            setState(() => _errorText = null);
+          }
+        },
+        decoration: InputDecoration(
+          hintText: 'Category name',
+          errorText: _errorText,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _submitting ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submitting ? null : _submit,
+          child: const Text('Save'),
+        ),
+      ],
+    );
   }
 }
