@@ -9,6 +9,14 @@ class TransactionRepository {
 
   final AppDatabase _db;
 
+  Expression<bool> _titleContains($TransactionsTable t, String query) {
+    final needle = query.trim().toLowerCase();
+    return FunctionCallExpression<int>('INSTR', [
+      t.title.lower(),
+      Variable.withString(needle),
+    ]).isBiggerThanValue(0);
+  }
+
   Stream<List<Transaction>> watchRecent({int limit = 10}) {
     return (_db.select(_db.transactions)
           ..orderBy([
@@ -45,7 +53,7 @@ class TransactionRepository {
       query.where((t) => t.occurredAt.isSmallerThanValue(to));
     }
     if (titleQuery != null && titleQuery.trim().isNotEmpty) {
-      query.where((t) => t.title.like('%${titleQuery.trim()}%'));
+      query.where((t) => _titleContains(t, titleQuery));
     }
 
     return query.watch();
@@ -105,7 +113,7 @@ class TransactionRepository {
       query.where((t) => t.categoryId.equals(categoryId));
     }
     if (titleQuery != null && titleQuery.trim().isNotEmpty) {
-      query.where((t) => t.title.like('%${titleQuery.trim()}%'));
+      query.where((t) => _titleContains(t, titleQuery));
     }
 
     return query.get();
