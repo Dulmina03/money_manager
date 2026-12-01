@@ -156,12 +156,12 @@ class _CalendarViewState extends ConsumerState<CalendarView> {
                       child: Container(
                         decoration: BoxDecoration(
                           color: selected
-                              ? AppColors.lavender.withValues(alpha: 0.65)
+                              ? context.appColors.lavenderSurface
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: selected
-                                ? AppColors.primary
+                                ? context.appColors.primaryAccent
                                 : (isToday
                                       ? AppColors.mint
                                       : Colors.transparent),
@@ -180,10 +180,10 @@ class _CalendarViewState extends ConsumerState<CalendarView> {
                                       ? FontWeight.w700
                                       : FontWeight.w500,
                                   color: selected
-                                      ? AppColors.primary
+                                      ? context.appColors.primaryAccent
                                       : (isToday
-                                            ? const Color(0xFF0D9488)
-                                            : AppColors.textPrimary),
+                                            ? context.appColors.incomeText
+                                            : context.appColors.textPrimary),
                                 ),
                               ),
                               const SizedBox(height: 4),
