@@ -54,13 +54,28 @@ class CategoryRepository {
     required String iconName,
     required int colorValue,
   }) async {
+    if (kind != 'expense' && kind != 'income') {
+      throw ArgumentError('Invalid category kind');
+    }
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError('Category name cannot be empty');
+    }
+    final existing = await getByKind(kind, includeArchived: true);
+    final duplicate = existing.any(
+      (c) => c.name.trim().toLowerCase() == trimmed.toLowerCase(),
+    );
+    if (duplicate) {
+      throw ArgumentError('A category named "$trimmed" already exists');
+    }
+
     final now = DateTime.now().toUtc();
     final maxOrder = await _maxSortOrder(kind);
     return _db
         .into(_db.categories)
         .insert(
           CategoriesCompanion.insert(
-            name: name.trim(),
+            name: trimmed,
             kind: kind,
             iconName: iconName,
             colorValue: colorValue,
@@ -72,9 +87,25 @@ class CategoryRepository {
   }
 
   Future<void> rename(int id, String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError('Category name cannot be empty');
+    }
+    final existing = await getById(id);
+    if (existing == null) {
+      throw StateError('Category not found');
+    }
+    final siblings = await getByKind(existing.kind, includeArchived: true);
+    final duplicate = siblings.any(
+      (c) => c.id != id && c.name.trim().toLowerCase() == trimmed.toLowerCase(),
+    );
+    if (duplicate) {
+      throw ArgumentError('A category named "$trimmed" already exists');
+    }
+
     await (_db.update(_db.categories)..where((t) => t.id.equals(id))).write(
       CategoriesCompanion(
-        name: Value(name.trim()),
+        name: Value(trimmed),
         updatedAt: Value(DateTime.now().toUtc()),
       ),
     );
