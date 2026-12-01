@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/theme_mode_provider.dart';
 import '../core/utilities/startup_tracker.dart';
 import '../features/categories/data/category_providers.dart';
 import '../features/reminders/data/reminder_providers.dart';
@@ -22,6 +23,10 @@ Future<void> bootstrap() async {
   container.read(monthSummaryProvider((year: now.year, month: now.month)));
   container.read(recentTransactionsProvider);
   container.read(monthTransactionsProvider((year: now.year, month: now.month)));
+  await container
+      .read(themeModeProvider.notifier)
+      .ensureLoaded()
+      .timeout(const Duration(milliseconds: 300), onTimeout: () {});
 
   StartupTracker.mark('BEFORE_RUN_APP');
   // Run UI initialization immediately so the app frame renders without waiting
