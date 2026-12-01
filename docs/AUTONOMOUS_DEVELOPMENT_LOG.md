@@ -72,3 +72,18 @@ All PRs #3–#16 were reviewed, updated with `origin/dev`, verified locally and 
   - Added `test/features/reminders/reminder_alarm_sync_test.dart` (5 tests covering pending restoration, ID preservation, disabled/expired/deleted exclusion, past recurring recalculation, duplicate prevention, invalid JSON recovery, failure/retry, and manifest verification).
 - **Validation:** `dart format --output=none --set-exit-if-changed .` (85 files, 0 changed), `flutter analyze` (0 issues), `flutter test` (`188/188` passed), `flutter build apk --debug` (`40.4s`), `git diff --check` clean.
 - **Remaining Limitations:** No physical Android device was attached (`adb devices` empty), so real-device reboot, app-update, and OEM battery-optimization behavior remain unverified on hardware.
+
+## 7. Focused Bug-Fix Completion (Dark Theme, Chart Readability & Notification Persistence)
+- **PR #21 (`feature/notification-reboot-restoration` -> `4a38da5`):** Merged into `dev`; `dev` CI run `46750698668` passed (`success`, `9m37s`).
+- **PR #22 (`fix/dark-theme-contrast-polish`, `e00c00c`, merged into `dev`):**
+  - Added theme-aware `popupMenuTheme`, `datePickerTheme`, `timePickerTheme`, and `listTileTheme` to `lib/core/theme/app_theme.dart`.
+  - Improved Dark-mode contrast for unselected `Switch` thumbs (`tokens.textSecondary`) and focused `InputDecoration` borders (`tokens.primaryAccent`).
+  - Replaced light-only `AppColors.textSecondary` on archived category titles in `lib/features/categories/presentation/categories_screen.dart` with `context.appColors.textSecondary`.
+  - Added Dark-mode theme token assertions in `test/core/theme/theme_mode_test.dart`; CI passed (`9m16s`).
+- **PR #23 (`fix/chart-readability-theme-colors`, `6bbc5cf`, merged into `dev` at `dc30a03`):**
+  - Replaced hardcoded `Colors.white` slice labels in `lib/features/reports/presentation/reports_screen.dart` with brightness-aware contrast colors (`AppColors.onPrimary` vs `AppColors.textPrimary`).
+  - Added theme-aware slice borders (`colors.card`) and selection highlight rings (`colors.textPrimary`).
+  - Hid inline slice percentages below `5%` until selected to prevent overlapping labels, and added interactive tap selection (`FlTapUpEvent`) on chart slices and breakdown rows with a theme-aware donut center summary.
+  - Added Dark-mode and selection widget tests in `test/features/reports/reports_screen_test.dart`; CI passed (`9m45s`).
+- **Validation (`dc30a03`):** `dart format --output=none --set-exit-if-changed .` (85 files, 0 changed), `flutter analyze` (0 issues), `flutter test` (`189/189` passed), `flutter build apk --debug` (`19.5s`), `git diff --check` clean.
+- **Hardware Status:** `adb devices` remains empty (`List of devices attached` empty); real-device reboot testing remains unverified on physical hardware.
