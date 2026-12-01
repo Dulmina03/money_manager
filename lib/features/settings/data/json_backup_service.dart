@@ -158,9 +158,9 @@ class JsonBackupService {
       );
     }
 
-    if (version > currentBackupVersion) {
+    if (version < 1 || version > currentBackupVersion) {
       throw BackupValidationException(
-        'Unsupported backup version $version. Maximum supported version is $currentBackupVersion.',
+        'Unsupported backup version $version. Supported version is $currentBackupVersion.',
       );
     }
 
@@ -191,8 +191,141 @@ class JsonBackupService {
         'Invalid or missing reminders array.',
       );
     }
+    if (parsed['settings'] != null && parsed['settings'] is! List) {
+      throw const BackupValidationException('Invalid settings array.');
+    }
+
+    _validateRecords(parsed);
 
     return parsed;
+  }
+
+  void _validateRecords(Map<String, dynamic> data) {
+    final categories = data['categories'] as List;
+    for (var i = 0; i < categories.length; i++) {
+      final item = categories[i];
+      if (item is! Map<String, dynamic>) {
+        throw BackupValidationException(
+          'Category at index $i is not an object.',
+        );
+      }
+      if (item['id'] is! int ||
+          item['name'] is! String ||
+          (item['name'] as String).trim().isEmpty) {
+        throw BackupValidationException(
+          'Category at index $i has invalid id or name.',
+        );
+      }
+      final kind = item['kind'];
+      if (kind != 'expense' && kind != 'income') {
+        throw BackupValidationException(
+          'Category at index $i has invalid kind "$kind".',
+        );
+      }
+      _requireIsoDate(item['createdAt'], 'Category', i, 'createdAt');
+      _requireIsoDate(item['updatedAt'], 'Category', i, 'updatedAt');
+    }
+
+    final transactions = data['transactions'] as List;
+    for (var i = 0; i < transactions.length; i++) {
+      final item = transactions[i];
+      if (item is! Map<String, dynamic>) {
+        throw BackupValidationException(
+          'Transaction at index $i is not an object.',
+        );
+      }
+      final amount = item['amountMinor'];
+      if (amount is! int || amount <= 0) {
+        throw BackupValidationException(
+          'Transaction at index $i has non-positive or invalid amountMinor.',
+        );
+      }
+      final type = item['type'];
+      if (type != 'expense' && type != 'income') {
+        throw BackupValidationException(
+          'Transaction at index $i has invalid type "$type".',
+        );
+      }
+      if (item['categoryId'] is! int || item['title'] is! String) {
+        throw BackupValidationException(
+          'Transaction at index $i has invalid categoryId or title.',
+        );
+      }
+      _requireIsoDate(item['occurredAt'], 'Transaction', i, 'occurredAt');
+      _requireIsoDate(item['createdAt'], 'Transaction', i, 'createdAt');
+      _requireIsoDate(item['updatedAt'], 'Transaction', i, 'updatedAt');
+    }
+
+    final budgets = data['budgets'] as List;
+    for (var i = 0; i < budgets.length; i++) {
+      final item = budgets[i];
+      if (item is! Map<String, dynamic>) {
+        throw BackupValidationException('Budget at index $i is not an object.');
+      }
+      final month = item['month'];
+      final limit = item['limitMinor'];
+      if (item['year'] is! int ||
+          month is! int ||
+          month < 1 ||
+          month > 12 ||
+          limit is! int ||
+          limit <= 0) {
+        throw BackupValidationException(
+          'Budget at index $i has invalid year, month, or limitMinor.',
+        );
+      }
+      _requireIsoDate(item['createdAt'], 'Budget', i, 'createdAt');
+      _requireIsoDate(item['updatedAt'], 'Budget', i, 'updatedAt');
+    }
+
+    final reminders = data['reminders'] as List;
+    for (var i = 0; i < reminders.length; i++) {
+      final item = reminders[i];
+      if (item is! Map<String, dynamic>) {
+        throw BackupValidationException(
+          'Reminder at index $i is not an object.',
+        );
+      }
+      final hour = item['hour'];
+      final minute = item['minute'];
+      if (item['title'] is! String ||
+          item['message'] is! String ||
+          item['categoryId'] is! int ||
+          hour is! int ||
+          hour < 0 ||
+          hour > 23 ||
+          minute is! int ||
+          minute < 0 ||
+          minute > 59) {
+        throw BackupValidationException(
+          'Reminder at index $i has invalid fields or schedule time.',
+        );
+      }
+      _requireIsoDate(item['createdAt'], 'Reminder', i, 'createdAt');
+      _requireIsoDate(item['updatedAt'], 'Reminder', i, 'updatedAt');
+    }
+
+    final settings = data['settings'] as List?;
+    if (settings != null) {
+      for (var i = 0; i < settings.length; i++) {
+        final item = settings[i];
+        if (item is! Map<String, dynamic> ||
+            item['key'] is! String ||
+            item['value'] is! String) {
+          throw BackupValidationException(
+            'Setting at index $i must contain string key and value.',
+          );
+        }
+      }
+    }
+  }
+
+  void _requireIsoDate(Object? value, String entity, int index, String field) {
+    if (value is! String || DateTime.tryParse(value) == null) {
+      throw BackupValidationException(
+        '$entity at index $index has invalid $field timestamp.',
+      );
+    }
   }
 
   /// Restores data from validated backup JSON.
