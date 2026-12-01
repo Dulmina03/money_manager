@@ -48,6 +48,30 @@ class ReminderRepository {
     return recurrence.copyWith(anchorAt: anchor);
   }
 
+  void _validateInputs({
+    required String title,
+    required String message,
+    required int hour,
+    required int minute,
+    int? snoozeMinutes,
+  }) {
+    if (title.trim().isEmpty) {
+      throw ArgumentError('Reminder title cannot be empty');
+    }
+    if (message.trim().isEmpty) {
+      throw ArgumentError('Reminder message cannot be empty');
+    }
+    if (hour < 0 || hour > 23) {
+      throw ArgumentError('Hour must be between 0 and 23');
+    }
+    if (minute < 0 || minute > 59) {
+      throw ArgumentError('Minute must be between 0 and 59');
+    }
+    if (snoozeMinutes != null && snoozeMinutes <= 0) {
+      throw ArgumentError('Snooze minutes must be positive');
+    }
+  }
+
   Future<int> create({
     required String title,
     required String message,
@@ -59,6 +83,13 @@ class ReminderRepository {
     bool isEnabled = true,
     int? snoozeMinutes,
   }) async {
+    _validateInputs(
+      title: title,
+      message: message,
+      hour: hour,
+      minute: minute,
+      snoozeMinutes: snoozeMinutes,
+    );
     final resolved = _ensureAnchor(
       recurrence: recurrence,
       hour: hour,
@@ -108,14 +139,21 @@ class ReminderRepository {
     required bool isEnabled,
     int? snoozeMinutes,
   }) async {
+    _validateInputs(
+      title: title,
+      message: message,
+      hour: hour,
+      minute: minute,
+      snoozeMinutes: snoozeMinutes,
+    );
     final existing = await getById(id);
-    final previous = existing == null
-        ? null
-        : ReminderRecurrence.fromJson(existing.recurrenceJson);
+    if (existing == null) {
+      throw StateError('Reminder not found');
+    }
+    final previous = ReminderRecurrence.fromJson(existing.recurrenceJson);
 
     // Keep prior anchor when the interval schedule is unchanged; otherwise re-seed.
     final keepAnchor =
-        previous != null &&
         previous.usesIntervalAnchor &&
         recurrence.usesIntervalAnchor &&
         previous.interval == recurrence.interval &&

@@ -44,9 +44,25 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       appBar: AppBar(title: const Text('Reports')),
       body: reportAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => EmptyState(
-          title: 'Could not load reports',
-          message: error.toString(),
+        error: (error, _) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              EmptyState(
+                title: 'Could not load reports',
+                message: error.toString(),
+              ),
+              OutlinedButton(
+                onPressed: () => ref.invalidate(
+                  monthlyReportSummaryProvider((
+                    year: _month.year,
+                    month: _month.month,
+                  )),
+                ),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
         ),
         data: (summary) {
           final breakdown = _tab == 0
@@ -67,6 +83,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               Row(
                 children: [
                   IconButton(
+                    tooltip: 'Previous month',
                     onPressed: () => _shiftMonth(-1),
                     icon: const Icon(Icons.chevron_left),
                   ),
@@ -78,6 +95,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     ),
                   ),
                   IconButton(
+                    tooltip: 'Next month',
                     onPressed: () => _shiftMonth(1),
                     icon: const Icon(Icons.chevron_right),
                   ),
@@ -85,17 +103,21 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               AppCard(
-                color: AppColors.lavenderSurface,
+                color: context.appColors.lavenderSurface,
                 child: Row(
                   children: [
                     Expanded(
                       child: _CompareStat(
                         label: 'Income',
                         value: summary.income.format(),
-                        color: const Color(0xFF0D9488),
+                        color: context.appColors.incomeText,
                       ),
                     ),
-                    Container(height: 36, width: 1, color: AppColors.border),
+                    Container(
+                      height: 36,
+                      width: 1,
+                      color: context.appColors.border,
+                    ),
                     Expanded(
                       child: _CompareStat(
                         label: 'Expenses',
@@ -103,13 +125,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                         color: AppColors.expense,
                       ),
                     ),
-                    Container(height: 36, width: 1, color: AppColors.border),
+                    Container(
+                      height: 36,
+                      width: 1,
+                      color: context.appColors.border,
+                    ),
                     Expanded(
                       child: _CompareStat(
                         label: 'Net',
                         value: summary.net.format(),
                         color: (summary.net.minorUnits >= 0)
-                            ? const Color(0xFF0D9488)
+                            ? context.appColors.incomeText
                             : AppColors.expense,
                       ),
                     ),
@@ -118,7 +144,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               AppCard(
-                color: AppColors.mintSurface,
+                color: context.appColors.mintSurface,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -130,10 +156,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             color: AppColors.mint.withValues(alpha: 0.4),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.auto_graph_rounded,
                             size: 16,
-                            color: Color(0xFF0D9488),
+                            color: context.appColors.incomeText,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
@@ -141,7 +167,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                           'Expected monthly total',
                           style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(
-                                color: const Color(0xFF0D9488),
+                                color: context.appColors.incomeText,
                                 fontWeight: FontWeight.w700,
                               ),
                         ),

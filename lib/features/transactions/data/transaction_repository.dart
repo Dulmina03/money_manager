@@ -173,6 +173,9 @@ class TransactionRepository {
     if (amount.minorUnits <= 0) {
       throw ArgumentError('Amount must be positive');
     }
+    if (type != 'expense' && type != 'income') {
+      throw ArgumentError('Invalid transaction type');
+    }
 
     await (_db.update(_db.transactions)..where((t) => t.id.equals(id))).write(
       TransactionsCompanion(

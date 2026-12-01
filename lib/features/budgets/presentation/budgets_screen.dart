@@ -37,7 +37,6 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
   }
 
   Future<void> _setBudget({int? categoryId, String? categoryName}) async {
-    final controller = TextEditingController();
     final existing = categoryId == null
         ? await ref
               .read(budgetRepositoryProvider)
@@ -49,62 +48,32 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                 month: _month.month,
                 categoryId: categoryId,
               );
-    if (existing != null) {
-      controller.text = Money.fromMinorUnits(existing.limitMinor)
-          .format(showSymbol: false);
-    }
 
     if (!mounted) return;
-    final saved = await showDialog<bool>(
+    await showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          categoryId == null
-              ? 'Monthly budget'
-              : 'Budget: ${categoryName ?? 'Category'}',
-        ),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            prefixText: 'Rs. ',
-            hintText: '0.00',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-
-    if (saved == true) {
-      final money = Money.tryParse(controller.text);
-      if (money == null || money.minorUnits <= 0) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Enter a valid budget amount.')),
-          );
-        }
-      } else {
-        await ref
+      builder: (dialogContext) => _BudgetEditDialog(
+        title: categoryId == null
+            ? 'Monthly budget'
+            : 'Budget: ${categoryName ?? 'Category'}',
+        initialAmount: existing == null
+            ? ''
+            : Money.fromMinorUnits(existing.limitMinor)
+                  .format(showSymbol: false),
+        canDelete: existing != null,
+        onSave: (money) => ref
             .read(budgetRepositoryProvider)
             .upsert(
               year: _month.year,
               month: _month.month,
               categoryId: categoryId,
               limit: money,
-            );
-      }
-    }
-    controller.dispose();
+            ),
+        onDelete: existing == null
+            ? null
+            : () => ref.read(budgetRepositoryProvider).delete(existing.id),
+      ),
+    );
   }
 
   Color _barColor(BudgetStatus status) {
@@ -133,6 +102,7 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
           Row(
             children: [
               IconButton(
+                tooltip: 'Previous month',
                 onPressed: () => _shiftMonth(-1),
                 icon: const Icon(Icons.chevron_left),
               ),
@@ -144,6 +114,7 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                 ),
               ),
               IconButton(
+                tooltip: 'Next month',
                 onPressed: () => _shiftMonth(1),
                 icon: const Icon(Icons.chevron_right),
               ),
@@ -180,7 +151,9 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                           child: Text(
                             'No monthly budget set yet.',
                             style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: AppColors.textSecondary),
+                                ?.copyWith(
+                                  color: context.appColors.textSecondary,
+                                ),
                           ),
                         )
                       else
@@ -346,7 +319,7 @@ class _BudgetProgressCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress.utilization.clamp(0.0, 1.0),
               minHeight: 8,
-              backgroundColor: AppColors.progressTrack,
+              backgroundColor: context.appColors.progressTrack,
               color: barColor(status),
             ),
           ),
@@ -355,12 +328,111 @@ class _BudgetProgressCard extends StatelessWidget {
             warningText ?? 'Remaining ${progress.remaining.format()}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: warningText == null
-                  ? AppColors.textSecondary
+                  ? context.appColors.textSecondary
                   : barColor(status),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _BudgetEditDialog extends StatefulWidget {
+  const _BudgetEditDialog({
+    required this.title,
+    required this.initialAmount,
+    required this.canDelete,
+    required this.onSave,
+    this.onDelete,
+  });
+
+  final String title;
+  final String initialAmount;
+  final bool canDelete;
+  final Future<void> Function(Money limit) onSave;
+  final Future<void> Function()? onDelete;
+
+  @override
+  State<_BudgetEditDialog> createState() => _BudgetEditDialogState();
+}
+
+class _BudgetEditDialogState extends State<_BudgetEditDialog> {
+  late final TextEditingController _controller;
+  String? _errorText;
+  bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialAmount);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    final money = Money.tryParse(_controller.text);
+    if (money == null || money.minorUnits <= 0) {
+      setState(() => _errorText = 'Enter a valid budget amount.');
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _errorText = null;
+    });
+    await widget.onSave(money);
+    if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _delete() async {
+    if (_submitting || widget.onDelete == null) return;
+    setState(() => _submitting = true);
+    await widget.onDelete!();
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onChanged: (_) {
+          if (_errorText != null) {
+            setState(() => _errorText = null);
+          }
+        },
+        decoration: InputDecoration(
+          prefixText: 'Rs. ',
+          hintText: '0.00',
+          errorText: _errorText,
+        ),
+      ),
+      actions: [
+        if (widget.canDelete)
+          TextButton(
+            onPressed: _submitting ? null : _delete,
+            child: const Text(
+              'Remove',
+              style: TextStyle(color: AppColors.error),
+            ),
+          ),
+        TextButton(
+          onPressed: _submitting ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submitting ? null : _submit,
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }
