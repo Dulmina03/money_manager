@@ -44,9 +44,25 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       appBar: AppBar(title: const Text('Reports')),
       body: reportAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => EmptyState(
-          title: 'Could not load reports',
-          message: error.toString(),
+        error: (error, _) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              EmptyState(
+                title: 'Could not load reports',
+                message: error.toString(),
+              ),
+              OutlinedButton(
+                onPressed: () => ref.invalidate(
+                  monthlyReportSummaryProvider((
+                    year: _month.year,
+                    month: _month.month,
+                  )),
+                ),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
         ),
         data: (summary) {
           final breakdown = _tab == 0
@@ -67,6 +83,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               Row(
                 children: [
                   IconButton(
+                    tooltip: 'Previous month',
                     onPressed: () => _shiftMonth(-1),
                     icon: const Icon(Icons.chevron_left),
                   ),
@@ -78,6 +95,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     ),
                   ),
                   IconButton(
+                    tooltip: 'Next month',
                     onPressed: () => _shiftMonth(1),
                     icon: const Icon(Icons.chevron_right),
                   ),
