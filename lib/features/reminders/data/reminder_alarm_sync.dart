@@ -84,20 +84,29 @@ class ReminderAlarmSync {
 
   Future<DateTime?> _resolveTrigger(Reminder reminder) async {
     var trigger = reminder.nextScheduledAt?.toLocal();
-    if (trigger != null && trigger.isAfter(DateTime.now())) {
+    final now = DateTime.now();
+    if (trigger != null && trigger.isAfter(now)) {
       return trigger;
     }
 
-    final recurrence = ReminderRecurrence.fromJson(reminder.recurrenceJson);
+    ReminderRecurrence recurrence;
+    try {
+      recurrence = ReminderRecurrence.fromJson(reminder.recurrenceJson);
+    } catch (_) {
+      return null;
+    }
+
     final next = _recurrenceScheduler.nextOccurrence(
       recurrence: recurrence,
       hour: reminder.hour,
       minute: reminder.minute,
-      after: DateTime.now(),
+      after: now,
       oneTimeAt: reminder.oneTimeAt,
     );
     if (next != null) {
       await repository.updateNextScheduledAt(reminder.id, next);
+    } else if (reminder.nextScheduledAt != null) {
+      await repository.updateNextScheduledAt(reminder.id, null);
     }
     return next;
   }
