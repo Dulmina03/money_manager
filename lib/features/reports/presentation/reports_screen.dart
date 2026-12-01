@@ -11,6 +11,7 @@ import '../../../shared/widgets/section_header.dart';
 import '../../calendar/domain/calendar_math.dart';
 import '../../forecast/domain/month_end_forecast.dart';
 import '../data/report_providers.dart';
+import '../domain/report_breakdown.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -22,6 +23,7 @@ class ReportsScreen extends ConsumerStatefulWidget {
 class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   late DateTime _month;
   int _tab = 0; // 0 expense, 1 income
+  int? _touchedIndex;
 
   @override
   void initState() {
@@ -31,7 +33,39 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 
   void _shiftMonth(int delta) {
-    setState(() => _month = DateTime(_month.year, _month.month + delta));
+    setState(() {
+      _month = DateTime(_month.year, _month.month + delta);
+      _touchedIndex = null;
+    });
+  }
+
+  Color _sliceLabelColor(Color sliceColor) {
+    return ThemeData.estimateBrightnessForColor(sliceColor) == Brightness.dark
+        ? AppColors.onPrimary
+        : AppColors.textPrimary;
+  }
+
+  PieChartSectionData _buildPieSection({
+    required CategorySpend item,
+    required bool isTouched,
+    required AppThemeColors colors,
+  }) {
+    final sliceColor = Color(item.colorValue);
+    return PieChartSectionData(
+      color: sliceColor,
+      value: item.amount.minorUnits.toDouble(),
+      showTitle: item.percent >= 5 || isTouched,
+      title: '${item.percent.round()}%',
+      radius: isTouched ? 60 : 52,
+      borderSide: isTouched
+          ? BorderSide(color: colors.textPrimary, width: 2)
+          : BorderSide(color: colors.card, width: 1.5),
+      titleStyle: TextStyle(
+        fontSize: isTouched ? 13 : 11,
+        fontWeight: FontWeight.w700,
+        color: _sliceLabelColor(sliceColor),
+      ),
+    );
   }
 
   @override
@@ -194,7 +228,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 ],
                 selected: {_tab},
                 onSelectionChanged: (value) {
-                  setState(() => _tab = value.first);
+                  setState(() {
+                    _tab = value.first;
+                    _touchedIndex = null;
+                  });
                 },
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -205,30 +242,114 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   icon: Icons.pie_chart_outline_rounded,
                 )
               else ...[
-                AppCard(
-                  child: SizedBox(
-                    height: 220,
-                    child: PieChart(
-                      PieChartData(
-                        sectionsSpace: 2,
-                        centerSpaceRadius: 48,
-                        sections: [
-                          for (final item in breakdown)
-                            PieChartSectionData(
-                              color: Color(item.colorValue),
-                              value: item.amount.minorUnits.toDouble(),
-                              title: '${item.percent.round()}%',
-                              radius: 56,
-                              titleStyle: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                Builder(
+                  builder: (context) {
+                    final colors = context.appColors;
+                    final selectedIdx =
+                        (_touchedIndex != null &&
+                            _touchedIndex! >= 0 &&
+                            _touchedIndex! < breakdown.length)
+                        ? _touchedIndex
+                        : null;
+                    final selectedItem = selectedIdx != null
+                        ? breakdown[selectedIdx]
+                        : null;
+                    final tabTotal = _tab == 0
+                        ? summary.expense
+                        : summary.income;
+
+                    return AppCard(
+                      child: SizedBox(
+                        height: 220,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            PieChart(
+                              PieChartData(
+                                sectionsSpace: 2,
+                                centerSpaceRadius: 50,
+                                pieTouchData: PieTouchData(
+                                  touchCallback: (event, response) {
+                                    if (event is! FlTapUpEvent ||
+                                        response == null ||
+                                        response.touchedSection == null) {
+                                      return;
+                                    }
+                                    final idx = response
+                                        .touchedSection!
+                                        .touchedSectionIndex;
+                                    setState(() {
+                                      if (idx < 0 || idx >= breakdown.length) {
+                                        _touchedIndex = null;
+                                      } else {
+                                        _touchedIndex = (_touchedIndex == idx)
+                                            ? null
+                                            : idx;
+                                      }
+                                    });
+                                  },
+                                ),
+                                sections: [
+                                  for (var i = 0; i < breakdown.length; i++)
+                                    _buildPieSection(
+                                      item: breakdown[i],
+                                      isTouched: i == selectedIdx,
+                                      colors: colors,
+                                    ),
+                                ],
                               ),
                             ),
-                        ],
+                            SizedBox(
+                              width: 96,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    selectedItem?.categoryName ??
+                                        (_tab == 0 ? 'Expenses' : 'Income'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(color: colors.textSecondary),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      (selectedItem?.amount ?? tabTotal)
+                                          .format(),
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall
+                                          ?.copyWith(
+                                            color: colors.textPrimary,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                  ),
+                                  if (selectedItem != null)
+                                    Text(
+                                      '${selectedItem.percent.toStringAsFixed(1)}%',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(
+                                            color: colors.primaryAccent,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 const SectionHeader(title: 'Category breakdown'),
@@ -239,6 +360,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       for (var i = 0; i < breakdown.length; i++) ...[
                         if (i > 0) const Divider(height: 1),
                         ListTile(
+                          selected: i == _touchedIndex,
+                          selectedTileColor: context.appColors.lavenderSurface,
+                          onTap: () {
+                            setState(() {
+                              _touchedIndex = (_touchedIndex == i) ? null : i;
+                            });
+                          },
                           leading: CircleAvatar(
                             backgroundColor: Color(breakdown[i].colorValue)
                                 .withValues(alpha: 0.2),
