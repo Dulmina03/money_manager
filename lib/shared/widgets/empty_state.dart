@@ -27,10 +27,14 @@ class EmptyState extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: AppColors.lavender.withValues(alpha: 0.5),
+                color: context.appColors.lavenderSurface,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 36, color: AppColors.primary),
+              child: Icon(
+                icon,
+                size: 36,
+                color: context.appColors.primaryAccent,
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
@@ -42,7 +46,7 @@ class EmptyState extends StatelessWidget {
             Text(
               message,
               style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: AppColors.textSecondary),
+                  ?.copyWith(color: context.appColors.textSecondary),
               textAlign: TextAlign.center,
             ),
           ],
