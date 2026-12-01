@@ -39,7 +39,14 @@ List<TransactionDayGroup> groupTransactionsByDay(
   final days = map.keys.toList()..sort((a, b) => b.compareTo(a));
   return [
     for (final day in days)
-      TransactionDayGroup(day: day, transactions: map[day]!),
+      TransactionDayGroup(
+        day: day,
+        transactions: map[day]!
+          ..sort((a, b) {
+            final byTime = b.occurredAt.compareTo(a.occurredAt);
+            return byTime != 0 ? byTime : b.id.compareTo(a.id);
+          }),
+      ),
   ];
 }
 
@@ -49,12 +56,19 @@ List<Transaction> filterTransactions({
   String titleQuery = '',
   int? year,
   int? month,
+  Map<int, Category>? categoriesById,
 }) {
   final query = titleQuery.trim().toLowerCase();
   return transactions.where((tx) {
     if (type != null && tx.type != type) return false;
-    if (query.isNotEmpty && !tx.title.toLowerCase().contains(query)) {
-      return false;
+    if (query.isNotEmpty) {
+      final matchesTitle = tx.title.toLowerCase().contains(query);
+      final matchesNote = (tx.note ?? '').toLowerCase().contains(query);
+      final catName = categoriesById?[tx.categoryId]?.name.toLowerCase() ?? '';
+      final matchesCategory = catName.contains(query);
+      if (!matchesTitle && !matchesNote && !matchesCategory) {
+        return false;
+      }
     }
     if (year != null && month != null) {
       final local = tx.occurredAt.toLocal();
