@@ -29,11 +29,12 @@ class ReminderScheduler(private val context: Context) {
         recurrenceType: String = "daily",
         recurrenceJson: String = "{}",
         oneTimeAtMillis: Long? = null,
+        commitStore: Boolean = false,
     ): Map<String, Any?> {
-        cancel(reminderId)
+        cancel(reminderId, commitStore = commitStore)
 
         if (triggerAtMillis <= System.currentTimeMillis()) {
-            store.remove(reminderId)
+            store.remove(reminderId, commit = commitStore)
             return mapOf(
                 "ok" to false,
                 "exact" to false,
@@ -54,7 +55,7 @@ class ReminderScheduler(private val context: Context) {
             recurrenceJson = recurrenceJson,
             oneTimeAtMillis = oneTimeAtMillis,
         )
-        store.upsert(schedule)
+        store.upsert(schedule, commit = commitStore)
 
         val pending = createPendingIntent(schedule)
         val exactAllowed = canScheduleExactAlarms()
@@ -75,19 +76,11 @@ class ReminderScheduler(private val context: Context) {
                 usedExact = true
             } else {
                 // Inexact fallback — OS may shift delivery under Doze / OEM policies.
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        triggerAtMillis,
-                        pending,
-                    )
-                } else {
-                    alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
-                }
+                setInexactAllowWhileIdle(triggerAtMillis, pending)
             }
         } catch (security: SecurityException) {
             Log.w(TAG, "Exact alarm denied; falling back to inexact", security)
-            alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
+            setInexactAllowWhileIdle(triggerAtMillis, pending)
             usedExact = false
         }
 
@@ -99,14 +92,26 @@ class ReminderScheduler(private val context: Context) {
         )
     }
 
-    fun cancel(reminderId: Int) {
+    private fun setInexactAllowWhileIdle(triggerAtMillis: Long, pending: PendingIntent) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                pending,
+            )
+        } else {
+            alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
+        }
+    }
+
+    fun cancel(reminderId: Int, commitStore: Boolean = false) {
         val existing = store.readAll().firstOrNull { it.reminderId == reminderId }
         val pending = pendingIntentForCancel(reminderId, existing)
         if (pending != null) {
             alarmManager.cancel(pending)
             pending.cancel()
         }
-        store.remove(reminderId)
+        store.remove(reminderId, commit = commitStore)
     }
 
     fun cancelAll() {
@@ -116,14 +121,36 @@ class ReminderScheduler(private val context: Context) {
         store.replaceAll(emptyList())
     }
 
-    fun rescheduleAllFromStore(): Int {
-        val items = store.readAll().filter { it.enabled }
+    fun replaceAndRescheduleAll(schedules: List<ScheduledReminder>): Int {
+        val incomingIds = schedules.filter { it.enabled }.map { it.reminderId }.toSet()
+        for (existing in store.readAll()) {
+            if (!incomingIds.contains(existing.reminderId)) {
+                cancel(existing.reminderId)
+            }
+        }
+        store.replaceAll(schedules, commit = true)
+        return rescheduleAllFromStore(recalculateRecurring = false, commitStore = true)
+    }
+
+    fun rescheduleAllFromStore(
+        recalculateRecurring: Boolean = false,
+        commitStore: Boolean = true,
+    ): Int {
+        val allItems = store.readAll()
         var count = 0
         val now = System.currentTimeMillis()
-        for (item in items) {
+        for (item in allItems) {
+            if (!item.enabled) {
+                cancel(item.reminderId, commitStore = commitStore)
+                continue
+            }
+
             var targetTrigger = item.triggerAtMillis
-            if (targetTrigger <= now) {
-                // If the scheduled time has passed and it's recurring, compute the next occurrence
+            val needsRecalc =
+                targetTrigger <= now ||
+                    (recalculateRecurring && item.recurrenceType != "oneTime")
+
+            if (needsRecalc) {
                 if (item.recurrenceType != "oneTime") {
                     val next = NativeRecurrence.nextTriggerMillis(
                         afterMillis = now,
@@ -136,15 +163,17 @@ class ReminderScheduler(private val context: Context) {
                     if (next != null && next > now) {
                         targetTrigger = next
                     } else {
+                        cancel(item.reminderId, commitStore = commitStore)
                         continue
                     }
                 } else {
-                    // Missed one-time reminder
+                    // Expired one-time reminder — remove from store and ensure no alarm remains.
+                    cancel(item.reminderId, commitStore = commitStore)
                     continue
                 }
             }
 
-            schedule(
+            val result = schedule(
                 reminderId = item.reminderId,
                 categoryId = item.categoryId,
                 title = item.title,
@@ -155,8 +184,11 @@ class ReminderScheduler(private val context: Context) {
                 recurrenceType = item.recurrenceType,
                 recurrenceJson = item.recurrenceJson,
                 oneTimeAtMillis = item.oneTimeAtMillis,
+                commitStore = commitStore,
             )
-            count += 1
+            if (result["ok"] == true) {
+                count += 1
+            }
         }
         return count
     }

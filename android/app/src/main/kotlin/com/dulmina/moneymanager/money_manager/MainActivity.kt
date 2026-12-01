@@ -83,8 +83,7 @@ class MainActivity : FlutterActivity() {
                     "rescheduleAll" -> {
                         @Suppress("UNCHECKED_CAST")
                         val raw = call.argument<List<Map<String, Any?>>>("schedules")
-                        if (raw != null) {
-                            val store = ReminderScheduleStore(this)
+                        val count = if (raw != null) {
                             val parsed = raw.mapNotNull { map ->
                                 val id = (map["reminderId"] as? Number)?.toInt() ?: return@mapNotNull null
                                 val trigger = (map["triggerAtMillis"] as? Number)?.toLong()
@@ -103,9 +102,10 @@ class MainActivity : FlutterActivity() {
                                     oneTimeAtMillis = (map["oneTimeAtMillis"] as? Number)?.toLong(),
                                 )
                             }
-                            store.replaceAll(parsed)
+                            scheduler.replaceAndRescheduleAll(parsed)
+                        } else {
+                            scheduler.rescheduleAllFromStore()
                         }
-                        val count = scheduler.rescheduleAllFromStore()
                         result.success(count)
                     }
 

@@ -57,3 +57,18 @@ All PRs #3–#16 were reviewed, updated with `origin/dev`, verified locally and 
 | Literal SQLite `INSTR` Search (Wildcard Safety) | `feature/sqlite-like-wildcard-escape` | `fb98d5c` | [#19](https://github.com/Dulmina03/money_manager/pull/19) | `67d90d8` | 182/182 pass | 2/2 `SUCCESS` |
 
 - **Integrated `dev` Validation (`67d90d8`):** `dart format --output=none --set-exit-if-changed .` (84 files, 0 changed), `flutter analyze` (0 issues), `flutter test` (183/183 passed), `flutter build apk --debug` (`26.6s`), `git diff --check` clean.
+
+## 6. Persistent Notifications After Device Restart (`feature/notification-reboot-restoration`)
+- **Root Causes Identified:**
+  1. `ReminderScheduleStore` persisted schedule snapshots with asynchronous `SharedPreferences.Editor.apply()`, risking lost updates when `BootCompletedReceiver` finished and Android terminated the short-lived broadcast process.
+  2. `ReminderScheduler.rescheduleAllFromStore()` only recalculated triggers when `triggerAtMillis <= now`, leaving stale epoch timestamps after `TIMEZONE_CHANGED` or `TIME_SET` (DST/clock changes) when `triggerAtMillis > now`.
+  3. Expired `oneTime` reminders and removed/disabled reminders could remain in `ReminderScheduleStore` or retain armed `AlarmManager` `PendingIntent`s if `rescheduleAll` replaced the store before cancelling removed IDs.
+  4. `ReminderScheduler` fell back to `alarmManager.set(...)` instead of `setAndAllowWhileIdle(...)` in the `SecurityException` handler, and `BootCompletedReceiver` did not listen for OEM `QUICKBOOT_POWERON` or `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`.
+- **Implementation:**
+  - Updated `AndroidManifest.xml` and `BootCompletedReceiver.kt` to handle `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIMEZONE_CHANGED`, `TIME_SET`, `QUICKBOOT_POWERON` (`android.intent.action.QUICKBOOT_POWERON` and `com.htc.intent.action.QUICKBOOT_POWERON`), `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`, and `RESCHEDULE_AFTER_BOOT`.
+  - Updated `ReminderScheduleStore.kt` to support synchronous `.commit()` persistence on background broadcast paths and isolate malformed JSON items during `readAll()`.
+  - Updated `ReminderScheduler.kt` and `MainActivity.kt` with `replaceAndRescheduleAll`, timezone/clock recurrence recalculation (`recalculateRecurring`), cleanup of disabled/expired one-time reminders, and `setAndAllowWhileIdle` fallback on `SecurityException`.
+  - Updated `lib/features/reminders/data/reminder_alarm_sync.dart` to clear `nextScheduledAt` for expired one-time reminders and recover gracefully from invalid `recurrenceJson`.
+  - Added `test/features/reminders/reminder_alarm_sync_test.dart` (5 tests covering pending restoration, ID preservation, disabled/expired/deleted exclusion, past recurring recalculation, duplicate prevention, invalid JSON recovery, failure/retry, and manifest verification).
+- **Validation:** `dart format --output=none --set-exit-if-changed .` (85 files, 0 changed), `flutter analyze` (0 issues), `flutter test` (`188/188` passed), `flutter build apk --debug` (`40.4s`), `git diff --check` clean.
+- **Remaining Limitations:** No physical Android device was attached (`adb devices` empty), so real-device reboot, app-update, and OEM battery-optimization behavior remain unverified on hardware.

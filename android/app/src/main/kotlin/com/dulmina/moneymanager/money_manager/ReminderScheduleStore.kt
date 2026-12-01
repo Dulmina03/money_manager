@@ -62,12 +62,17 @@ class ReminderScheduleStore(context: Context) {
     private val prefs =
         context.applicationContext.getSharedPreferences(ReminderIds.PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun replaceAll(schedules: List<ScheduledReminder>) {
+    fun replaceAll(schedules: List<ScheduledReminder>, commit: Boolean = false) {
         val array = JSONArray()
         for (item in schedules) {
             array.put(item.toJson())
         }
-        prefs.edit().putString(ReminderIds.PREFS_SCHEDULE_JSON, array.toString()).apply()
+        val editor = prefs.edit().putString(ReminderIds.PREFS_SCHEDULE_JSON, array.toString())
+        if (commit) {
+            editor.commit()
+        } else {
+            editor.apply()
+        }
     }
 
     fun readAll(): List<ScheduledReminder> {
@@ -76,7 +81,13 @@ class ReminderScheduleStore(context: Context) {
             val array = JSONArray(raw)
             buildList {
                 for (i in 0 until array.length()) {
-                    add(ScheduledReminder.fromJson(array.getJSONObject(i)))
+                    runCatching {
+                        val obj = array.getJSONObject(i)
+                        val item = ScheduledReminder.fromJson(obj)
+                        if (item.reminderId > 0 && item.triggerAtMillis > 0L) {
+                            add(item)
+                        }
+                    }
                 }
             }
         } catch (_: Exception) {
@@ -84,16 +95,16 @@ class ReminderScheduleStore(context: Context) {
         }
     }
 
-    fun upsert(schedule: ScheduledReminder) {
+    fun upsert(schedule: ScheduledReminder, commit: Boolean = false) {
         val current = readAll().filterNot { it.reminderId == schedule.reminderId }.toMutableList()
         if (schedule.enabled && schedule.triggerAtMillis > 0L) {
             current.add(schedule)
         }
-        replaceAll(current)
+        replaceAll(current, commit = commit)
     }
 
-    fun remove(reminderId: Int) {
-        replaceAll(readAll().filterNot { it.reminderId == reminderId })
+    fun remove(reminderId: Int, commit: Boolean = false) {
+        replaceAll(readAll().filterNot { it.reminderId == reminderId }, commit = commit)
     }
 
     fun markEventHandled(eventId: String): Boolean {
