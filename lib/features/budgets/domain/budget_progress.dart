@@ -13,6 +13,12 @@ class BudgetProgress {
     return Money.fromMinorUnits(left < 0 ? 0 : left);
   }
 
+  /// Exact amount over budget (0 when within limit).
+  Money get exceededBy {
+    final over = spent.minorUnits - limit.minorUnits;
+    return Money.fromMinorUnits(over > 0 ? over : 0);
+  }
+
   /// 0.0–1.0+ (can exceed 1 when over budget).
   double get utilization {
     if (limit.minorUnits <= 0) return spent.minorUnits > 0 ? 1.0 : 0.0;
