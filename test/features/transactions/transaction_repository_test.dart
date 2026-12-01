@@ -62,6 +62,52 @@ void main() {
     expect(await transactions.getById(id), isNull);
   });
 
+  test('getForMonth escapes SQLite LIKE wildcards in titleQuery', () async {
+    final categoryId = (await categories.getByKind('expense')).first.id;
+    await transactions.create(
+      amount: Money.fromMinorUnits(10000),
+      type: 'expense',
+      categoryId: categoryId,
+      title: 'Discount 50% off',
+      occurredAt: DateTime(2025, 4, 5),
+    );
+    await transactions.create(
+      amount: Money.fromMinorUnits(20000),
+      type: 'expense',
+      categoryId: categoryId,
+      title: 'Discount 500',
+      occurredAt: DateTime(2025, 4, 6),
+    );
+    await transactions.create(
+      amount: Money.fromMinorUnits(15000),
+      type: 'expense',
+      categoryId: categoryId,
+      title: 'item_1',
+      occurredAt: DateTime(2025, 4, 7),
+    );
+    await transactions.create(
+      amount: Money.fromMinorUnits(15000),
+      type: 'expense',
+      categoryId: categoryId,
+      title: 'itemX1',
+      occurredAt: DateTime(2025, 4, 8),
+    );
+
+    final percentMatches = await transactions.getForMonth(
+      year: 2025,
+      month: 4,
+      titleQuery: '50%',
+    );
+    expect(percentMatches.map((t) => t.title), ['Discount 50% off']);
+
+    final underscoreMatches = await transactions.getForMonth(
+      year: 2025,
+      month: 4,
+      titleQuery: 'item_1',
+    );
+    expect(underscoreMatches.map((t) => t.title), ['item_1']);
+  });
+
   test(
     'update rejects invalid transaction type and non-positive amounts',
     () async {
