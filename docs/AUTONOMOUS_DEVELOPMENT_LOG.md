@@ -28,3 +28,32 @@
 | 11 | End-to-End Flow Regression Tests | `feature/e2e-flow-regression-tests` | `77e21e9` | [#15](https://github.com/Dulmina03/money_manager/pull/15) | 141/141 pass | Awaiting PR #3 on `dev` |
 
 ## 3. Workstream Details
+
+## 4. Integration of PRs #3–#16 into `dev` (Completed)
+All PRs #3–#16 were reviewed, updated with `origin/dev`, verified locally and via GitHub Actions CI, and merged into `dev` (`main` untouched at `0838ebb`; no branches or stashes deleted):
+
+- **PR #3** (`feature/theme-mode-preference`): Merged into `dev` (`e84ae05`). `dev` CI run `46731026009` passed (`success`, `10m3s`).
+- **PR #4** (`feature/transaction-validation-reliability`): Merged into `dev` (`43d24fe`), 156/156 tests passed, CI 2/2 `SUCCESS`.
+- **PR #5** (`feature/category-management-integrity`): Merged into `dev` (`a4c3f4a`), 151/151 tests passed, CI 2/2 `SUCCESS`.
+- **PR #6** (`feature/transaction-search-filtering`): Merged into `dev` (`03220a8`), CI 2/2 `SUCCESS`.
+- **PR #7** (`feature/budget-validation-deletion`): Merged into `dev` (`b2014a3`), CI 2/2 `SUCCESS`.
+- **PR #8** (`feature/dashboard-resilience-refresh`): Resolved conflict in `lib/features/dashboard/presentation/dashboard_screen.dart` (`a7bfa91`), 151/151 tests passed, CI 2/2 `SUCCESS` (`46734409570`), merged into `dev` (`541b3dc`).
+- **PR #9** (`feature/reports-accuracy-accessibility`): Merged into `dev` (`dbefad3`), 151/151 tests passed, CI 2/2 `SUCCESS`.
+- **PR #10** (`feature/json-backup-validation`): Merged into `dev` (`6e67ec3`), CI 2/2 `SUCCESS`.
+- **PR #11** (`feature/csv-export-formula-safety`): Merged into `dev` (`4ed0bf0`), rerun CI `46733840037` passed (`success`, `10m2s`), CI 2/2 `SUCCESS`.
+- **PR #12** (`feature/reminder-validation-reliability`): Merged into `dev` (`6329d1a`), CI 2/2 `SUCCESS`.
+- **PR #13** (`feature/money-parsing-precision`): Merged into `dev` (`fd00516`), 149/149 tests passed, CI `SUCCESS`.
+- **PR #14** (`feature/accessibility-responsive-polish`): Resolved conflict in `lib/features/calendar/presentation/calendar_view.dart` (`ee9a9e7`), 149/149 tests passed, CI 2/2 `SUCCESS`, merged into `dev` (`2e9e47f`).
+- **PR #15** (`feature/e2e-flow-regression-tests`): Resolved conflict in `lib/shared/widgets/app_card.dart` (`6c036f6`), 149/149 tests passed, CI 2/2 `SUCCESS`, merged into `dev` (`fea9d3d`).
+- **PR #16** (`docs/autonomous-development-log`): Merged into `dev` (`18f3bea`), CI `SUCCESS`.
+- **Phase 4 `dev` Full Validation:** `dart format --output=none --set-exit-if-changed .` (0 changed), `flutter analyze` (0 issues), `flutter test` (181/181 passed), `flutter build apk --debug` (`24.5s`), `git diff --check` clean; `dev` CI run `46737915766` passed (`success`).
+
+## 5. Phase 5 Autonomous Improvements (Merged into `dev`)
+
+| Improvement | Branch | Commit | PR | Merge Commit | Local Tests | CI Status |
+|---|---|---|---|---|---|---|
+| Archived Category History Preservation | `feature/archived-category-history-preservation` | `4f6ccd6` | [#17](https://github.com/Dulmina03/money_manager/pull/17) | `bd4d9d1` | 182/182 pass | 2/2 `SUCCESS` |
+| Budget Exceeded Exact Overage Display | `feature/budget-overage-precision` | `1498e94` | [#18](https://github.com/Dulmina03/money_manager/pull/18) | `c898821` | 181/181 pass | 2/2 `SUCCESS` |
+| Literal SQLite `INSTR` Search (Wildcard Safety) | `feature/sqlite-like-wildcard-escape` | `fb98d5c` | [#19](https://github.com/Dulmina03/money_manager/pull/19) | `67d90d8` | 182/182 pass | 2/2 `SUCCESS` |
+
+- **Integrated `dev` Validation (`67d90d8`):** `dart format --output=none --set-exit-if-changed .` (84 files, 0 changed), `flutter analyze` (0 issues), `flutter test` (183/183 passed), `flutter build apk --debug` (`26.6s`), `git diff --check` clean.
