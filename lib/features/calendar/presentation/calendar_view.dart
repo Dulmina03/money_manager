@@ -85,6 +85,7 @@ class _CalendarViewState extends ConsumerState<CalendarView> {
             Row(
               children: [
                 IconButton(
+                  tooltip: 'Previous month',
                   onPressed: () => _shiftMonth(-1),
                   icon: const Icon(Icons.chevron_left),
                 ),
@@ -96,6 +97,7 @@ class _CalendarViewState extends ConsumerState<CalendarView> {
                   ),
                 ),
                 IconButton(
+                  tooltip: 'Next month',
                   onPressed: () => _shiftMonth(1),
                   icon: const Icon(Icons.chevron_right),
                 ),
@@ -138,53 +140,69 @@ class _CalendarViewState extends ConsumerState<CalendarView> {
                       CalendarMath.isSameDay(day, _selectedDay!);
                   final isToday = CalendarMath.isSameDay(day, DateTime.now());
 
-                  return InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => setState(() => _selectedDay = day),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? AppColors.lavender.withValues(alpha: 0.65)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
+                  final semanticDay = DateFormat('MMMM d, yyyy').format(day);
+                  final txCount = dayTx.length;
+                  final semanticLabel = txCount == 0
+                      ? '$semanticDay, no transactions'
+                      : '$semanticDay, $txCount ${txCount == 1 ? 'transaction' : 'transactions'}';
+
+                  return Semantics(
+                    button: true,
+                    selected: selected,
+                    label: semanticLabel,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => setState(() => _selectedDay = day),
+                      child: Container(
+                        decoration: BoxDecoration(
                           color: selected
-                              ? AppColors.primary
-                              : (isToday ? AppColors.mint : Colors.transparent),
-                          width: selected || isToday ? 1.5 : 1.0,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            '${day.day}',
-                            style: TextStyle(
-                              fontWeight: selected || isToday
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: selected
-                                  ? AppColors.primary
-                                  : (isToday
-                                        ? const Color(0xFF0D9488)
-                                        : AppColors.textPrimary),
-                            ),
+                              ? AppColors.lavender.withValues(alpha: 0.65)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: selected
+                                ? AppColors.primary
+                                : (isToday
+                                      ? AppColors.mint
+                                      : Colors.transparent),
+                            width: selected || isToday ? 1.5 : 1.0,
                           ),
-                          const SizedBox(height: 4),
-                          Row(
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              if (hasExpense && hasIncome) ...[
-                                const _Dot(color: AppColors.expense),
-                                const SizedBox(width: 3),
-                                const _Dot(color: AppColors.mint),
-                              ] else if (hasExpense)
-                                const _Dot(color: AppColors.expense)
-                              else if (hasIncome)
-                                const _Dot(color: AppColors.mint),
+                              Text(
+                                '${day.day}',
+                                style: TextStyle(
+                                  fontWeight: selected || isToday
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: selected
+                                      ? AppColors.primary
+                                      : (isToday
+                                            ? const Color(0xFF0D9488)
+                                            : AppColors.textPrimary),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (hasExpense && hasIncome) ...[
+                                    const _Dot(color: AppColors.expense),
+                                    const SizedBox(width: 3),
+                                    const _Dot(color: AppColors.mint),
+                                  ] else if (hasExpense)
+                                    const _Dot(color: AppColors.expense)
+                                  else if (hasIncome)
+                                    const _Dot(color: AppColors.mint),
+                                ],
+                              ),
                             ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   );
