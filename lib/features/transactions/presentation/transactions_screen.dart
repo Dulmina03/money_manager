@@ -151,11 +151,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   ChoiceChip(
                     label: const Text('All'),
                     selected: _filterIndex == 0,
-                    selectedColor: AppColors.lavender,
+                    selectedColor: context.appColors.lavenderSurface,
                     labelStyle: TextStyle(
                       color: _filterIndex == 0
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
+                          ? context.appColors.primaryAccent
+                          : context.appColors.textSecondary,
                       fontWeight: _filterIndex == 0
                           ? FontWeight.w600
                           : FontWeight.normal,
@@ -169,7 +169,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     labelStyle: TextStyle(
                       color: _filterIndex == 1
                           ? AppColors.expense
-                          : AppColors.textSecondary,
+                          : context.appColors.textSecondary,
                       fontWeight: _filterIndex == 1
                           ? FontWeight.w600
                           : FontWeight.normal,
@@ -182,8 +182,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     selectedColor: AppColors.mint.withValues(alpha: 0.25),
                     labelStyle: TextStyle(
                       color: _filterIndex == 2
-                          ? const Color(0xFF0D9488)
-                          : AppColors.textSecondary,
+                          ? context.appColors.incomeText
+                          : context.appColors.textSecondary,
                       fontWeight: _filterIndex == 2
                           ? FontWeight.w600
                           : FontWeight.normal,
@@ -258,20 +258,20 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                   bottom: AppSpacing.lg,
                                 ),
                                 child: AppCard(
-                                  color: AppColors.lavenderSurface,
+                                  color: context.appColors.lavenderSurface,
                                   child: Row(
                                     children: [
                                       Expanded(
                                         child: _MonthStat(
                                           label: 'Income',
                                           value: income.format(),
-                                          color: const Color(0xFF0D9488),
+                                          color: context.appColors.incomeText,
                                         ),
                                       ),
                                       Container(
                                         height: 36,
                                         width: 1,
-                                        color: AppColors.border,
+                                        color: context.appColors.border,
                                       ),
                                       Expanded(
                                         child: _MonthStat(
@@ -283,7 +283,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                       Container(
                                         height: 36,
                                         width: 1,
-                                        color: AppColors.border,
+                                        color: context.appColors.border,
                                       ),
                                       Expanded(
                                         child: _MonthStat(
@@ -295,7 +295,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                           color:
                                               (income.minorUnits >=
                                                   expense.minorUnits)
-                                              ? const Color(0xFF0D9488)
+                                              ? context.appColors.incomeText
                                               : AppColors.expense,
                                         ),
                                       ),
@@ -465,7 +465,7 @@ class _TransactionTile extends ConsumerWidget {
         );
       },
       child: Material(
-        color: AppColors.card,
+        color: context.appColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
@@ -475,7 +475,7 @@ class _TransactionTile extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.appColors.border),
             ),
             child: Row(
               children: [

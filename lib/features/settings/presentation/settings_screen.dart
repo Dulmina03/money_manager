@@ -14,6 +14,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/theme_mode_provider.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../categories/data/category_providers.dart';
 import '../../reminders/data/reminder_providers.dart';
@@ -24,8 +25,32 @@ import '../data/json_backup_service.dart';
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
+  String _themeModeLabel(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return 'Light';
+      case ThemeMode.dark:
+        return 'Dark';
+      case ThemeMode.system:
+        return 'System default';
+    }
+  }
+
+  IconData _themeModeIcon(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return Icons.light_mode_outlined;
+      case ThemeMode.dark:
+        return Icons.dark_mode_outlined;
+      case ThemeMode.system:
+        return Icons.brightness_auto_outlined;
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
@@ -37,6 +62,13 @@ class SettingsScreen extends ConsumerWidget {
           AppCard(
             child: Column(
               children: [
+                _SettingsTile(
+                  icon: _themeModeIcon(themeMode),
+                  title: 'Theme',
+                  subtitle: _themeModeLabel(themeMode),
+                  onTap: () => _openThemePicker(context, ref, themeMode),
+                ),
+                const Divider(),
                 _SettingsTile(
                   icon: Icons.notifications_outlined,
                   title: 'Notifications & Reminders',
@@ -107,7 +139,7 @@ class SettingsScreen extends ConsumerWidget {
           Text(
             'Your financial data is stored locally on this device. Backups are never sent to external servers.',
             style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: AppColors.textSecondary),
+                ?.copyWith(color: context.appColors.textSecondary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.xxl),
@@ -476,6 +508,46 @@ class SettingsScreen extends ConsumerWidget {
       },
     );
   }
+
+  Future<void> _openThemePicker(
+    BuildContext context,
+    WidgetRef ref,
+    ThemeMode currentMode,
+  ) async {
+    final selected = await showDialog<ThemeMode>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('Choose theme'),
+        children: [
+          for (final mode in [
+            ThemeMode.system,
+            ThemeMode.light,
+            ThemeMode.dark,
+          ])
+            ListTile(
+              leading: Icon(
+                _themeModeIcon(mode),
+                color: mode == currentMode
+                    ? dialogContext.appColors.primaryAccent
+                    : dialogContext.appColors.textSecondary,
+              ),
+              title: Text(_themeModeLabel(mode)),
+              trailing: mode == currentMode
+                  ? Icon(
+                      Icons.check_rounded,
+                      color: dialogContext.appColors.primaryAccent,
+                    )
+                  : null,
+              onTap: () => Navigator.of(dialogContext).pop(mode),
+            ),
+        ],
+      ),
+    );
+
+    if (selected != null) {
+      await ref.read(themeModeProvider.notifier).setThemeMode(selected);
+    }
+  }
 }
 
 class _SettingsTile extends StatelessWidget {
@@ -493,21 +565,22 @@ class _SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Container(
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: AppColors.lavender.withValues(alpha: 0.5),
+          color: colors.lavenderSurface,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, color: AppColors.primary, size: 22),
+        child: Icon(icon, color: colors.primaryAccent, size: 22),
       ),
       title: Text(title, style: Theme.of(context).textTheme.titleSmall),
       subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
       trailing: onTap != null
-          ? const Icon(Icons.chevron_right, color: AppColors.textSecondary)
+          ? Icon(Icons.chevron_right, color: colors.textSecondary)
           : null,
       onTap: onTap,
     );
