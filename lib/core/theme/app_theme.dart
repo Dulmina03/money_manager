@@ -147,10 +147,39 @@ abstract final class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: tokens.primaryAccent, width: 1.5),
         ),
         hintStyle: textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
         labelStyle: textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+      ),
+      listTileTheme: ListTileThemeData(
+        textColor: tokens.textPrimary,
+        iconColor: tokens.textSecondary,
+        subtitleTextStyle: textTheme.bodySmall?.copyWith(
+          color: tokens.textSecondary,
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: tokens.card,
+        surfaceTintColor: Colors.transparent,
+        textStyle: textTheme.bodyMedium?.copyWith(color: tokens.textPrimary),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.chipRadius),
+          side: BorderSide(color: tokens.border),
+        ),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: tokens.card,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: tokens.lavenderSurface,
+        headerForegroundColor: tokens.textPrimary,
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: tokens.card,
+        dialBackgroundColor: tokens.background,
+        hourMinuteColor: tokens.lavenderSurface,
+        hourMinuteTextColor: tokens.textPrimary,
+        dayPeriodTextColor: tokens.textPrimary,
       ),
       dividerTheme: DividerThemeData(
         color: tokens.border,
@@ -197,7 +226,7 @@ abstract final class AppTheme {
           if (states.contains(WidgetState.selected)) {
             return AppColors.onPrimary;
           }
-          return tokens.card;
+          return isDark ? tokens.textSecondary : tokens.card;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {

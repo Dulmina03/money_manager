@@ -187,7 +187,7 @@ class _CategoryTile extends ConsumerWidget {
       title: Text(
         category.name,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-          color: category.isArchived ? AppColors.textSecondary : null,
+          color: category.isArchived ? context.appColors.textSecondary : null,
         ),
       ),
       subtitle: subtitleParts.isEmpty
