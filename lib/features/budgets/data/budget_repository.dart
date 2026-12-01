@@ -45,6 +45,12 @@ class BudgetRepository {
     int? categoryId,
     required Money limit,
   }) async {
+    if (year < 2000 || year > 2100) {
+      throw ArgumentError('Year must be between 2000 and 2100');
+    }
+    if (month < 1 || month > 12) {
+      throw ArgumentError('Month must be between 1 and 12');
+    }
     if (limit.minorUnits <= 0) {
       throw ArgumentError('Budget limit must be positive');
     }
