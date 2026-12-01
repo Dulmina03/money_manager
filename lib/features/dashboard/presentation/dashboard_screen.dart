@@ -105,7 +105,7 @@ class DashboardScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         AppCard(
-                          color: AppColors.card,
+                          color: context.appColors.card,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -119,7 +119,8 @@ class DashboardScreen extends ConsumerWidget {
                                         .textTheme
                                         .labelMedium
                                         ?.copyWith(
-                                          color: AppColors.textSecondary,
+                                          color:
+                                              context.appColors.textSecondary,
                                           fontWeight: FontWeight.w600,
                                         ),
                                   ),
@@ -130,8 +131,8 @@ class DashboardScreen extends ConsumerWidget {
                                     ),
                                     decoration: BoxDecoration(
                                       color: summary.balance.isNegative
-                                          ? AppColors.roseSurface
-                                          : AppColors.mintSurface,
+                                          ? context.appColors.roseSurface
+                                          : context.appColors.mintSurface,
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
                                         color: summary.balance.isNegative
@@ -152,7 +153,7 @@ class DashboardScreen extends ConsumerWidget {
                                         fontWeight: FontWeight.w600,
                                         color: summary.balance.isNegative
                                             ? AppColors.expense
-                                            : const Color(0xFF0D9488),
+                                            : context.appColors.incomeText,
                                       ),
                                     ),
                                   ),
@@ -165,7 +166,7 @@ class DashboardScreen extends ConsumerWidget {
                                     ?.copyWith(
                                       color: summary.balance.isNegative
                                           ? AppColors.expense
-                                          : AppColors.textPrimary,
+                                          : context.appColors.textPrimary,
                                     ),
                               ),
                               const SizedBox(height: AppSpacing.md),
@@ -205,7 +206,7 @@ class DashboardScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         AppCard(
-                          color: AppColors.card,
+                          color: context.appColors.card,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -213,7 +214,7 @@ class DashboardScreen extends ConsumerWidget {
                                 'Remaining',
                                 style: Theme.of(context).textTheme.labelMedium
                                     ?.copyWith(
-                                      color: AppColors.textSecondary,
+                                      color: context.appColors.textSecondary,
                                       fontWeight: FontWeight.w600,
                                     ),
                               ),
@@ -282,7 +283,9 @@ class DashboardScreen extends ConsumerWidget {
                           child: Text(
                             'No transactions yet. Tap + to add your first expense or income.',
                             style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: AppColors.textSecondary),
+                                ?.copyWith(
+                                  color: context.appColors.textSecondary,
+                                ),
                           ),
                         );
                       }
@@ -320,7 +323,7 @@ class DashboardScreen extends ConsumerWidget {
                                             : Icons.arrow_downward_rounded,
                                         color: isExpense
                                             ? AppColors.expense
-                                            : const Color(0xFF0D9488),
+                                            : context.appColors.incomeText,
                                         size: 18,
                                       ),
                                     ),
@@ -396,7 +399,7 @@ class _ForecastCard extends StatelessWidget {
     );
 
     return AppCard(
-      color: AppColors.lavenderSurface,
+      color: context.appColors.lavenderSurface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -405,20 +408,24 @@ class _ForecastCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: AppColors.lavender.withValues(alpha: 0.8),
+                  color: AppColors.lavender.withValues(
+                    alpha: Theme.of(context).brightness == Brightness.dark
+                        ? 0.22
+                        : 0.8,
+                  ),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.trending_up_rounded,
                   size: 16,
-                  color: AppColors.primary,
+                  color: context.appColors.primaryAccent,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
                 'Month-end estimate',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColors.primary,
+                  color: context.appColors.primaryAccent,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -458,8 +465,9 @@ class _SummaryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isIncome = color == AppColors.mint;
+    final colors = context.appColors;
     return AppCard(
-      color: isIncome ? AppColors.mintSurface : AppColors.roseSurface,
+      color: isIncome ? colors.mintSurface : colors.roseSurface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -469,7 +477,7 @@ class _SummaryTile extends StatelessWidget {
               Text(
                 label,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: colors.textSecondary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -487,7 +495,7 @@ class _SummaryTile extends StatelessWidget {
                       ? Icons.arrow_downward_rounded
                       : Icons.arrow_upward_rounded,
                   size: 15,
-                  color: isIncome ? const Color(0xFF0D9488) : AppColors.expense,
+                  color: isIncome ? colors.incomeText : AppColors.expense,
                 ),
               ),
             ],
@@ -497,7 +505,7 @@ class _SummaryTile extends StatelessWidget {
             value,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w700,
-              color: isIncome ? const Color(0xFF0D9488) : AppColors.expense,
+              color: isIncome ? colors.incomeText : AppColors.expense,
             ),
           ),
         ],
@@ -526,9 +534,11 @@ class _QuickAction extends StatelessWidget {
     final bgColor = isMint
         ? AppColors.mint.withValues(alpha: 0.22)
         : isLavender
-        ? AppColors.lavender.withValues(alpha: 0.6)
-        : AppColors.lavender.withValues(alpha: 0.35);
-    final iconColor = isMint ? const Color(0xFF0D9488) : AppColors.primary;
+        ? AppColors.lavender.withValues(alpha: 0.35)
+        : AppColors.lavender.withValues(alpha: 0.25);
+    final iconColor = isMint
+        ? context.appColors.incomeText
+        : context.appColors.primaryAccent;
 
     return InkWell(
       onTap: onTap,
