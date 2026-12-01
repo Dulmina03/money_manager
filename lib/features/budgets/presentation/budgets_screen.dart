@@ -281,7 +281,7 @@ class _BudgetProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = progress.status;
     final warningText = switch (status) {
-      BudgetStatus.exceeded => 'Over budget',
+      BudgetStatus.exceeded => 'Over budget by ${progress.exceededBy.format()}',
       BudgetStatus.warning => 'Approaching limit',
       BudgetStatus.ok => null,
     };

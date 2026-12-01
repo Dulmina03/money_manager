@@ -31,6 +31,20 @@ void main() {
         ).status,
         BudgetStatus.exceeded,
       );
+      expect(
+        BudgetProgress(
+          limit: Money.fromMinorUnits(10000),
+          spent: Money.fromMinorUnits(12000),
+        ).exceededBy.minorUnits,
+        2000,
+      );
+      expect(
+        BudgetProgress(
+          limit: Money.fromMinorUnits(10000),
+          spent: Money.fromMinorUnits(8500),
+        ).exceededBy.minorUnits,
+        0,
+      );
     });
 
     test('empty budget with zero limit stays ok when no spend', () {
