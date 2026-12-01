@@ -104,9 +104,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               child: TextField(
                 controller: _searchController,
-                decoration: const InputDecoration(
-                  hintText: 'Search by title',
-                  prefixIcon: Icon(Icons.search),
+                decoration: InputDecoration(
+                  hintText: 'Search title, note, or category',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          tooltip: 'Clear search',
+                          icon: const Icon(Icons.close),
+                          onPressed: _searchController.clear,
+                        )
+                      : null,
                 ),
               ),
             ),
@@ -193,20 +200,34 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 ? const CalendarView()
                 : asyncTx.when(
                     data: (items) {
+                      final categoriesById = ref.watch(categoriesByIdProvider);
                       final filtered = filterTransactions(
                         transactions: items,
                         type: _typeFilter,
                         titleQuery: _searchController.text,
+                        categoriesById: categoriesById,
                       );
                       final expense = sumByType(filtered, 'expense');
                       final income = sumByType(filtered, 'income');
                       final groups = groupTransactionsByDay(filtered);
 
                       if (filtered.isEmpty) {
-                        return const EmptyState(
+                        final hasFilters =
+                            _filterIndex != 0 ||
+                            _searchController.text.trim().isNotEmpty;
+                        return EmptyState(
                           title: 'No matching transactions',
                           message: 'Try another month, filter, or search term — or tap + to add one.',
                           icon: Icons.receipt_long_outlined,
+                          action: hasFilters
+                              ? OutlinedButton(
+                                  onPressed: () {
+                                    setState(() => _filterIndex = 0);
+                                    _searchController.clear();
+                                  },
+                                  child: const Text('Clear filters'),
+                                )
+                              : null,
                         );
                       }
 
