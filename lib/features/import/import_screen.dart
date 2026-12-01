@@ -270,7 +270,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                 Text(
                   'Sheet: ${preview.sheetName}',
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
+                      ?.copyWith(color: context.appColors.textSecondary),
                 ),
               ],
               const Divider(height: 24),
@@ -387,7 +387,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                         : Icons.info_outline,
                     color: r.importedCount > 0
                         ? Colors.green
-                        : AppColors.textSecondary,
+                        : context.appColors.textSecondary,
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Text(

@@ -151,7 +151,9 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                           child: Text(
                             'No monthly budget set yet.',
                             style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: AppColors.textSecondary),
+                                ?.copyWith(
+                                  color: context.appColors.textSecondary,
+                                ),
                           ),
                         )
                       else
@@ -317,7 +319,7 @@ class _BudgetProgressCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress.utilization.clamp(0.0, 1.0),
               minHeight: 8,
-              backgroundColor: AppColors.progressTrack,
+              backgroundColor: context.appColors.progressTrack,
               color: barColor(status),
             ),
           ),
@@ -326,7 +328,7 @@ class _BudgetProgressCard extends StatelessWidget {
             warningText ?? 'Remaining ${progress.remaining.format()}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: warningText == null
-                  ? AppColors.textSecondary
+                  ? context.appColors.textSecondary
                   : barColor(status),
             ),
           ),

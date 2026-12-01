@@ -29,8 +29,8 @@ class SectionHeader extends StatelessWidget {
               onPressed: onAction,
               child: Text(
                 actionLabel!,
-                style: const TextStyle(
-                  color: AppColors.primary,
+                style: TextStyle(
+                  color: context.appColors.primaryAccent,
                   fontWeight: FontWeight.w600,
                 ),
               ),
