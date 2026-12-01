@@ -46,6 +46,15 @@ void main() {
       expect(ext.background, const Color(0xFF151827));
       expect(ext.card, const Color(0xFF202638));
       expect(ext.incomeText, const Color(0xFF40DFB4));
+      expect(dark.popupMenuTheme.color, ext.card);
+      expect(dark.datePickerTheme.backgroundColor, ext.card);
+      expect(dark.timePickerTheme.backgroundColor, ext.card);
+      expect(dark.listTileTheme.textColor, ext.textPrimary);
+      expect(dark.switchTheme.thumbColor?.resolve({}), ext.textSecondary);
+      expect(
+        dark.inputDecorationTheme.focusedBorder?.borderSide.color,
+        ext.primaryAccent,
+      );
     });
   });
 
