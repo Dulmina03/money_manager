@@ -67,4 +67,25 @@ void main() {
     );
     expect(percentSum, closeTo(100, 0.01));
   });
+
+  test('handles empty transactions and unknown categories safely', () {
+    final empty = buildReportSummary(
+      transactions: const [],
+      categoriesById: const {},
+    );
+    expect(empty.income.minorUnits, 0);
+    expect(empty.expense.minorUnits, 0);
+    expect(empty.net.minorUnits, 0);
+    expect(empty.expenseBreakdown, isEmpty);
+    expect(empty.incomeBreakdown, isEmpty);
+
+    final unknownOnly = buildReportSummary(
+      transactions: [
+        _tx(id: 1, type: 'expense', categoryId: 999, amountMinor: 5000),
+      ],
+      categoriesById: const {},
+    );
+    expect(unknownOnly.expenseBreakdown.single.categoryName, 'Unknown');
+    expect(unknownOnly.expenseBreakdown.single.percent, 100);
+  });
 }
