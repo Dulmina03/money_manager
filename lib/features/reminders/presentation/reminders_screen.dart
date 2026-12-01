@@ -97,14 +97,14 @@ class _ReminderTile extends ConsumerWidget {
             decoration: BoxDecoration(
               color: reminder.isEnabled
                   ? AppColors.mint.withValues(alpha: 0.18)
-                  : AppColors.lavender.withValues(alpha: 0.45),
+                  : context.appColors.lavenderSurface,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               Icons.alarm_rounded,
               color: reminder.isEnabled
-                  ? const Color(0xFF0D9488)
-                  : AppColors.textSecondary,
+                  ? context.appColors.incomeText
+                  : context.appColors.textSecondary,
               size: 20,
             ),
           ),
