@@ -64,19 +64,20 @@ class _MoreTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Container(
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: AppColors.lavender.withValues(alpha: 0.5),
+          color: colors.lavenderSurface,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, color: AppColors.primary, size: 22),
+        child: Icon(icon, color: colors.primaryAccent, size: 22),
       ),
       title: Text(title, style: Theme.of(context).textTheme.titleSmall),
-      trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+      trailing: Icon(Icons.chevron_right, color: colors.textSecondary),
       onTap: onTap,
     );
   }
