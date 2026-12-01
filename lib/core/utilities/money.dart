@@ -10,18 +10,29 @@ final class Money {
 
   factory Money.fromMinorUnits(int minorUnits) => Money._(minorUnits);
 
-  /// Parses user input like "250" or "250.50" into minor units.
-  /// Returns null if invalid.
+  /// Parses user input like "250", "1,250.50", or ".50" into minor units.
+  /// Returns null if invalid or overflowing.
   static Money? tryParse(String raw, {int scale = AppConstants.moneyScale}) {
-    final trimmed = raw.trim().replaceAll(',', '');
+    final trimmed = raw.trim();
     if (trimmed.isEmpty) return null;
     if (trimmed.startsWith('-')) return null;
 
-    final match = RegExp(r'^(\d+)(?:\.(\d{1,2}))?$').firstMatch(trimmed);
+    if (trimmed.contains(',') &&
+        !RegExp(r'^\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$').hasMatch(trimmed)) {
+      return null;
+    }
+
+    final normalized = trimmed.replaceAll(',', '');
+    final match = RegExp(r'^(\d*)(?:\.(\d{1,2}))?$').firstMatch(normalized);
     if (match == null) return null;
 
-    final whole = int.parse(match.group(1)!);
+    final wholePart = match.group(1) ?? '';
     final fraction = match.group(2);
+    if (wholePart.isEmpty && fraction == null) return null;
+
+    final whole = wholePart.isEmpty ? 0 : int.tryParse(wholePart);
+    if (whole == null) return null;
+
     var fractionValue = 0;
     if (fraction != null) {
       fractionValue = int.parse(fraction.padRight(2, '0'));
