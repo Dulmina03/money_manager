@@ -27,7 +27,7 @@ class MainShell extends StatelessWidget {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: BottomAppBar(
-        color: AppColors.card,
+        color: context.appColors.card,
         shape: const CircularNotchedRectangle(),
         notchMargin: 8,
         elevation: 8,
@@ -90,7 +90,8 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.primary : AppColors.textSecondary;
+    final colors = context.appColors;
+    final color = selected ? colors.primaryAccent : colors.textSecondary;
 
     return Expanded(
       child: InkWell(
