@@ -11,7 +11,7 @@ class CsvExportService {
   /// Exports a list of transactions to CSV format with a header row.
   ///
   /// Columns:
-  /// Id,Date,Time,Type,Amount_LKR,Currency,Category,Title,Note,Source
+  /// Transaction ID,Date,Time,Type,Amount,Currency,Category,Title,Note,Source
   String generateCsv({
     required List<Transaction> transactions,
     required Map<int, Category> categoriesById,
@@ -50,16 +50,30 @@ class CsvExportService {
     return buffer.toString();
   }
 
-  /// Escapes a field according to RFC 4180:
-  /// If the field contains a comma, newline, carriage return, or double quote,
-  /// it is wrapped in double quotes and any internal double quote is doubled.
+  /// Escapes a field according to RFC 4180 and neutralizes spreadsheet formula
+  /// injection (`=`, `+`, `-`, `@`, tab, CR) by prefixing with a single quote.
   static String escapeCsvField(String field) {
-    if (field.contains(',') ||
-        field.contains('"') ||
-        field.contains('\n') ||
-        field.contains('\r')) {
-      final escaped = field.replaceAll('"', '""');
+    final safe = _neutralizeFormulaInjection(field);
+    if (safe.contains(',') ||
+        safe.contains('"') ||
+        safe.contains('\n') ||
+        safe.contains('\r')) {
+      final escaped = safe.replaceAll('"', '""');
       return '"$escaped"';
+    }
+    return safe;
+  }
+
+  static String _neutralizeFormulaInjection(String field) {
+    if (field.isEmpty) return field;
+    final first = field.codeUnitAt(0);
+    if (first == 0x3D /* = */ ||
+        first == 0x2B /* + */ ||
+        first == 0x2D /* - */ ||
+        first == 0x40 /* @ */ ||
+        first == 0x09 /* \t */ ||
+        first == 0x0D /* \r */ ) {
+      return "'$field";
     }
     return field;
   }

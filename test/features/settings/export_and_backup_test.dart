@@ -75,6 +75,14 @@ void main() {
       expect(lines[1], contains('"Breakfast, Tea & Bun"'));
       expect(lines[1], contains('"Tasty ""morning"" snack"'));
     });
+
+    test('neutralizes spreadsheet formula injection prefixes', () {
+      expect(CsvExportService.escapeCsvField('=CMD()'), "'=CMD()");
+      expect(CsvExportService.escapeCsvField('+1+1'), "'+1+1");
+      expect(CsvExportService.escapeCsvField('-100'), "'-100");
+      expect(CsvExportService.escapeCsvField('@SUM(A1)'), "'@SUM(A1)");
+      expect(CsvExportService.escapeCsvField('=1,2'), '"\'=1,2"');
+    });
   });
 
   group('JsonBackupService Tests', () {
