@@ -403,8 +403,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 _category?.name ?? 'Select category',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: _category == null
-                      ? AppColors.textSecondary
-                      : AppColors.textPrimary,
+                      ? context.appColors.textSecondary
+                      : context.appColors.textPrimary,
                 ),
               ),
             ),
