@@ -27,7 +27,11 @@ final allCategoriesProvider = StreamProvider<List<Category>>((ref) {
   return ref.watch(categoryRepositoryProvider).watchAll();
 });
 
+final allCategoriesWithArchivedProvider = StreamProvider<List<Category>>((ref) {
+  return ref.watch(categoryRepositoryProvider).watchAll(includeArchived: true);
+});
+
 final categoriesByIdProvider = Provider<Map<int, Category>>((ref) {
-  final cats = ref.watch(allCategoriesProvider).value ?? const [];
+  final cats = ref.watch(allCategoriesWithArchivedProvider).value ?? const [];
   return {for (final c in cats) c.id: c};
 });
